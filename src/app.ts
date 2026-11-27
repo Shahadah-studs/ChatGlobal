@@ -1,0 +1,211 @@
+import { supabase, OWNER_USERNAME, Profile } from './supabase';
+import { setChatProfile, loadMessages, initChatHandlers } from './chat';
+
+// DOM Elements
+const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
+const authView = document.getElementById('auth-view') as HTMLElement;
+const chatView = document.getElementById('chat-view') as HTMLElement;
+const authForm = document.getElementById('auth-form') as HTMLFormElement;
+const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
+const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+const authStatus = document.getElementById('auth-status') as HTMLElement;
+
+const usernameInput = document.getElementById('username-input') as HTMLInputElement;
+const emailInput = document.getElementById('email-input') as HTMLInputElement;
+const passwordInput = document.getElementById('password-input') as HTMLInputElement;
+
+const currentUserDisplay = document.getElementById('current-user-display') as HTMLElement;
+const ownerBadge = document.getElementById('owner-badge') as HTMLElement;
+const toggleAdminPanelBtn = document.getElementById('toggle-admin-panel') as HTMLButtonElement;
+const adminDrawer = document.getElementById('admin-drawer') as HTMLElement;
+const clearChatBtn = document.getElementById('clear-chat-btn') as HTMLButtonElement;
+const refreshUsersBtn = document.getElementById('refresh-users-btn') as HTMLButtonElement;
+const userListEl = document.getElementById('user-list') as HTMLElement;
+
+let currentProfile: Profile | null = null;
+let lastKnownKickCount: number | null = null;
+
+function isOwnerUser(profile: Profile | null): boolean {
+  if (!profile) return false;
+  return profile.username.toLowerCase() === OWNER_USERNAME;
+}
+
+function setupThemeSwitcher() {
+  const savedTheme = localStorage.getItem('chatglobal-theme') || 'win95';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  themeSelect.value = savedTheme;
+
+  themeSelect.addEventListener('change', () => {
+    const theme = themeSelect.value;
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('chatglobal-theme', theme);
+  });
+}
+
+function setupAuthHandlers() {
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authStatus.textContent = 'Connecting...';
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value,
+    });
+    if (error) authStatus.textContent = `ERROR: ${error.message}`;
+  });
+
+  signupBtn.addEventListener('click', async () => {
+    const username = usernameInput.value.trim();
+    if (!username) {
+      authStatus.textContent = 'ERROR: Enter a Handle/Username to register.';
+      return;
+    }
+    authStatus.textContent = 'Registering user...';
+    const { error } = await supabase.auth.signUp({
+      email: emailInput.value.trim(),
+      password: passwordInput.value,
+      options: { data: { username } },
+    });
+    if (error) {
+      authStatus.textContent = `ERROR: ${error.message}`;
+    } else {
+      authStatus.textContent = 'Account created! Check email or login now.';
+    }
+  });
+
+  logoutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+  });
+}
+
+function setupOwnerAdminHandlers() {
+  toggleAdminPanelBtn.addEventListener('click', () => {
+    if (!isOwnerUser(currentProfile)) return;
+    adminDrawer.classList.toggle('hidden');
+    if (!adminDrawer.classList.contains('hidden')) {
+      loadUsersForOwner();
+    }
+  });
+
+  refreshUsersBtn.addEventListener('click', () => {
+    if (!isOwnerUser(currentProfile)) return;
+    loadUsersForOwner();
+  });
+
+  clearChatBtn.addEventListener('click', async () => {
+    if (!isOwnerUser(currentProfile)) return;
+    if (!confirm('Purge ALL messages in global chat?')) return;
+    await supabase.from('messages').delete().neq('id', 0);
+  });
+}
+
+async function loadUsersForOwner() {
+  if (!isOwnerUser(currentProfile)) return;
+
+  const { data } = await supabase.from('profiles').select('*').order('username');
+  userListEl.innerHTML = '';
+
+  ((data as Profile[]) || []).forEach((user) => {
+    if (user.username.toLowerCase() === OWNER_USERNAME) return;
+
+    const item = document.createElement('div');
+    item.className = 'user-item';
+
+    const label = document.createElement('span');
+    label.textContent = `${user.username} ${user.is_banned ? '[BANNED]' : ''}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'user-item-actions';
+
+    // KICK BUTTON
+    const kickBtn = document.createElement('button');
+    kickBtn.className = 'retro-btn small';
+    kickBtn.textContent = 'KICK';
+    kickBtn.onclick = async () => {
+      if (!isOwnerUser(currentProfile)) return;
+      await supabase
+        .from('profiles')
+        .update({ kick_count: (user.kick_count || 0) + 1 })
+        .eq('id', user.id);
+      alert(`Kicked ${user.username} from ChatGlobal.`);
+      loadUsersForOwner();
+    };
+
+    // BAN / UNBAN BUTTON
+    const banBtn = document.createElement('button');
+    banBtn.className = 'retro-btn small danger';
+    banBtn.textContent = user.is_banned ? 'UNBAN' : 'BAN';
+    banBtn.onclick = async () => {
+      if (!isOwnerUser(currentProfile)) return;
+      await supabase
+        .from('profiles')
+        .update({ is_banned: !user.is_banned })
+        .eq('id', user.id);
+      loadUsersForOwner();
+    };
+
+    actions.append(kickBtn, banBtn);
+    item.append(label, actions);
+    userListEl.appendChild(item);
+  });
+}
+
+export async function loadUserProfile(userId: string) {
+  const { data } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (data) {
+    const profile = data as Profile;
+
+    // Detect if Owner Shahadah_Studios kicked this user
+    if (lastKnownKickCount !== null && profile.kick_count > lastKnownKickCount) {
+      await supabase.auth.signOut();
+      alert('You were KICKED from ChatGlobal by the Owner (Shahadah_Studios).');
+      return;
+    }
+
+    lastKnownKickCount = profile.kick_count;
+    currentProfile = profile;
+    setChatProfile(profile);
+
+    currentUserDisplay.textContent = currentProfile.username;
+
+    if (isOwnerUser(currentProfile)) {
+      ownerBadge.classList.remove('hidden');
+      toggleAdminPanelBtn.classList.remove('hidden');
+      await loadUsersForOwner();
+    } else {
+      ownerBadge.classList.add('hidden');
+      toggleAdminPanelBtn.classList.add('hidden');
+      adminDrawer.classList.add('hidden');
+    }
+  }
+}
+
+export function initApp() {
+  setupThemeSwitcher();
+  setupAuthHandlers();
+  setupOwnerAdminHandlers();
+  initChatHandlers(loadUserProfile);
+
+  supabase.auth.onAuthStateChange(async (_event, session) => {
+    if (session?.user) {
+      await loadUserProfile(session.user.id);
+      authView.classList.add('hidden');
+      chatView.classList.remove('hidden');
+      await loadMessages();
+    } else {
+      currentProfile = null;
+      lastKnownKickCount = null;
+      setChatProfile(null);
+      adminDrawer.classList.add('hidden');
+      toggleAdminPanelBtn.classList.add('hidden');
+      ownerBadge.classList.add('hidden');
+      chatView.classList.add('hidden');
+      authView.classList.remove('hidden');
+      authStatus.textContent = '';
+    }
+  });
+}
