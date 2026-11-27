@@ -178,7 +178,7 @@ function handleMentionAutocomplete() {
     return;
   }
 
-  const query = match.toLowerCase();
+  const query = match[1].toLowerCase();
   const candidates = Array.from(new Set([...onlineUsernames, ...knownUsernames]))
     .filter((u) => u.toLowerCase().startsWith(query))
     .slice(0, 6);
