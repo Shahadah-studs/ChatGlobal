@@ -51,7 +51,7 @@ function formatMessageContent(
       container.appendChild(document.createTextNode(bodyText.slice(lastIndex, match.index)));
     }
 
-    const token = match;
+    const token = match[0];
     if (token.startsWith('http://') || token.startsWith('https://')) {
       const link = document.createElement('a');
       link.href = token;
