@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatGlobal / Retro Global Relay</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link href="https://googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/src/style.css" />
+  <title>ChatGlobal / Chat and relax</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <div class="window-frame">
     <!-- Title Bar -->
     <header class="title-bar">
-      <div class="title-text">ChatGlobal — Global Relay</div>
+      <div class="title-text">ChatGlobal - Chat with all!</div>
       <div class="theme-controls">
         <label for="theme-select">THEME:</label>
         <select id="theme-select">
@@ -61,14 +58,14 @@
           <span id="owner-badge" class="badge hidden">[OWNER]</span>
         </span>
         <div>
-          <button id="toggle-admin-panel" class="retro-btn small hidden">OWNER ADMIN</button>
+          <button id="toggle-admin-panel" class="retro-btn small hidden">Admin panel</button>
           <button id="logout-btn" class="retro-btn small">DISCONNECT</button>
         </div>
       </div>
 
       <!-- OWNER ONLY Admin Console (Strictly Shahadah_Studios) -->
       <div id="admin-drawer" class="admin-drawer hidden">
-        <h3>OWNER ADMIN CONSOLE — Shahadah_Studios</h3>
+        <h3>Admin panel</h3>
         <div class="admin-actions">
           <button id="clear-chat-btn" class="retro-btn danger small">PURGE ALL MESSAGES</button>
           <button id="refresh-users-btn" class="retro-btn small">REFRESH USER LIST</button>
@@ -79,8 +76,28 @@
       <!-- Message Feed -->
       <div id="messages-box" class="messages-box"></div>
 
+      <!-- Live Typing Indicator -->
+      <div id="typing-indicator" class="typing-indicator"></div>
+
+      <!-- Quick Emoji Bar -->
+      <div id="emoji-drawer" class="emoji-drawer hidden">
+        <button type="button" class="emoji-btn">😀</button>
+        <button type="button" class="emoji-btn">😂</button>
+        <button type="button" class="emoji-btn">🔥</button>
+        <button type="button" class="emoji-btn">👑</button>
+        <button type="button" class="emoji-btn">❤️</button>
+        <button type="button" class="emoji-btn">👀</button>
+        <button type="button" class="emoji-btn">💀</button>
+        <button type="button" class="emoji-btn">🎉</button>
+        <button type="button" class="emoji-btn">🚀</button>
+        <button type="button" class="emoji-btn">💯</button>
+        <button type="button" class="emoji-btn">😎</button>
+        <button type="button" class="emoji-btn">👾</button>
+      </div>
+
       <!-- Message Input -->
       <form id="chat-form" class="chat-input-row">
+        <button type="button" id="toggle-emoji-btn" class="retro-btn small" title="Insert Emoji">😀</button>
         <input type="text" id="message-input" placeholder="Type a global message..." maxlength="500" required autocomplete="off" />
         <button type="submit" class="retro-btn">SEND</button>
       </form>
