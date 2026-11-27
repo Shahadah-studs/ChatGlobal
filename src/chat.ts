@@ -1,4 +1,5 @@
 import { supabase, OWNER_USERNAME, Profile, ChatMessage } from './supabase';
+import { createLetterAvatar, openProfileModal } from './ViewAva';
 
 const messagesBox = document.getElementById('messages-box') as HTMLElement;
 const chatForm = document.getElementById('chat-form') as HTMLFormElement;
@@ -43,6 +44,13 @@ export function renderMessage(msg: ChatMessage) {
   row.className = 'msg-row';
   row.id = `msg-${msg.id}`;
 
+  const leftSide = document.createElement('div');
+  leftSide.className = 'msg-left';
+
+  const avatar = createLetterAvatar(msg.username, 'sm');
+  avatar.setAttribute('data-user', msg.username.toLowerCase());
+  avatar.onclick = () => openProfileModal(msg.username, activeProfile);
+
   const time = new Date(msg.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -55,18 +63,20 @@ export function renderMessage(msg: ChatMessage) {
   meta.textContent = `[${time}] `;
 
   const author = document.createElement('span');
-  author.className = `msg-author ${authorIsOwner ? 'is-owner' : ''}`;
+  author.className = `msg-author clickable-user ${authorIsOwner ? 'is-owner' : ''}`;
   author.textContent = authorIsOwner ? `👑 ${msg.username}: ` : `${msg.username}: `;
+  author.title = `View ${msg.username}'s profile`;
+  author.onclick = () => openProfileModal(msg.username, activeProfile);
 
   const body = document.createElement('span');
   body.textContent = msg.content;
 
   textWrap.append(meta, author, body);
-  row.appendChild(textWrap);
+  leftSide.append(avatar, textWrap);
+  row.appendChild(leftSide);
 
   const isCurrentUserOwner = activeProfile?.username.toLowerCase() === OWNER_USERNAME;
 
-  // Allow ONLY Owner Shahadah_Studios or message author to delete
   if (isCurrentUserOwner || activeProfile?.id === msg.user_id) {
     const delBtn = document.createElement('button');
     delBtn.className = 'del-msg-btn';
