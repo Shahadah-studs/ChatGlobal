@@ -821,3 +821,46 @@ text-align: center;
   border-color: var(--accent);
   color: var(--accent);
 }
+body {
+  height: 100dvh;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.window-frame {
+  height: calc(100dvh - 24px);
+  max-height: 920px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.title-bar {
+  flex-shrink: 0;
+}
+
+#chat-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+}
+
+.user-bar,
+.online-drawer,
+.admin-drawer,
+.typing-indicator,
+.reply-banner,
+.mention-popup,
+.emoji-drawer,
+.chat-input-row {
+  flex-shrink: 0;
+}
+
+.messages-box {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+}
