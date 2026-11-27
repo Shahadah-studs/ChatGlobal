@@ -1,5 +1,6 @@
 import { supabase, OWNER_USERNAME, Profile } from './supabase';
 import { setChatProfile, loadMessages, initChatHandlers } from './chat';
+import { openProfileModal } from './ViewAva';
 
 // DOM Elements
 const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
@@ -140,7 +141,6 @@ async function loadUsersForOwner() {
     const actions = document.createElement('div');
     actions.className = 'user-item-actions';
 
-    // KICK BUTTON
     const kickBtn = document.createElement('button');
     kickBtn.className = 'retro-btn small';
     kickBtn.textContent = 'KICK';
@@ -154,7 +154,6 @@ async function loadUsersForOwner() {
       loadUsersForOwner();
     };
 
-    // BAN / UNBAN BUTTON
     const banBtn = document.createElement('button');
     banBtn.className = 'retro-btn small danger';
     banBtn.textContent = user.is_banned ? 'UNBAN' : 'BAN';
@@ -183,7 +182,6 @@ export async function loadUserProfile(userId: string) {
   if (data) {
     const profile = data as Profile;
 
-    // Detect if Owner Shahadah_Studios kicked this user
     if (lastKnownKickCount !== null && profile.kick_count > lastKnownKickCount) {
       resetToLoggedOutUI();
       await supabase.auth.signOut();
@@ -217,6 +215,15 @@ export function initApp() {
   setupOwnerAdminHandlers();
   initChatHandlers(loadUserProfile);
 
+  // Clicking your own name at the top opens your profile & avatar randomizer
+  currentUserDisplay.style.cursor = 'pointer';
+  currentUserDisplay.title = 'Click to view your profile & randomize avatar color';
+  currentUserDisplay.addEventListener('click', () => {
+    if (currentProfile) {
+      openProfileModal(currentProfile.username, currentProfile);
+    }
+  });
+
   supabase.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
       const user = session.user;
@@ -226,17 +233,14 @@ export function initApp() {
         user.user_metadata?.username || user.email?.split('@')[0] || 'User';
       currentUserDisplay.textContent = fallbackName;
 
-      // Show Owner UI immediately if metadata matches Shahadah_Studios
       if (fallbackName.toLowerCase() === OWNER_USERNAME) {
         ownerBadge.classList.remove('hidden');
         toggleAdminPanelBtn.classList.remove('hidden');
       }
 
-      // Switch screens immediately
       authView.classList.add('hidden');
       chatView.classList.remove('hidden');
 
-      // Run DB calls outside the auth lock via setTimeout(0)
       setTimeout(() => {
         loadUserProfile(user.id);
         loadMessages();
