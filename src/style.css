@@ -459,7 +459,7 @@ background: var(--danger);
 color: #ffffff;
 }
 /* =========================================================
-CHAT INPUT ROW
+CHAT INPUT ROW grow
 ========================================================= */
 .chat-input-row {
 display: flex;
@@ -474,4 +474,127 @@ font-size: 0.9rem;
 font-weight: 600;
 color: var(--danger);
 text-align: center;
+}
+
+.msg-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.letter-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.letter-avatar:hover {
+  transform: scale(1.08);
+}
+
+.ava-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 0.95rem;
+}
+
+.ava-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.75rem;
+}
+
+.clickable-user {
+  cursor: pointer;
+}
+
+.clickable-user:hover {
+  text-decoration: underline;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  z-index: 999;
+}
+
+.profile-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-header {
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding: 12px 18px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.modal-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.stat-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
