@@ -1,6 +1,4 @@
-/* =========================================================
-   THEME 1: WIN95 CLASSIC (Refined Y2K / Aero Vaporwave)
-   ========================================================= */
+
 :root, [data-theme="win95"] {
   --bg-page: radial-gradient(circle at top left, #1e3c72, #2a5298, #0f2027);
   --bg-card: rgba(244, 246, 251, 0.96);
