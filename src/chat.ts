@@ -124,9 +124,12 @@ export async function loadMessages() {
 
   messagesBox.innerHTML = '';
   oldestLoadedId = null;
-  attachLoadMoreHeader();
 
   const ordered = ((data as ChatMessage[]) || []).reverse();
+  if (ordered.length >= INITIAL_FETCH_LIMIT) {
+    attachLoadMoreHeader();
+  }
+
   ordered.forEach((m) => renderMessage(m, false, false));
   messagesBox.scrollTop = messagesBox.scrollHeight;
 }
