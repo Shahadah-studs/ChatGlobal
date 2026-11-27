@@ -38,6 +38,18 @@ function setAuthLoading(isLoading: boolean, statusText = '') {
   authStatus.textContent = statusText;
 }
 
+function resetToLoggedOutUI() {
+  currentProfile = null;
+  lastKnownKickCount = null;
+  setChatProfile(null);
+  setAuthLoading(false, '');
+  adminDrawer.classList.add('hidden');
+  toggleAdminPanelBtn.classList.add('hidden');
+  ownerBadge.classList.add('hidden');
+  chatView.classList.add('hidden');
+  authView.classList.remove('hidden');
+}
+
 function setupThemeSwitcher() {
   const savedTheme = localStorage.getItem('chatglobal-theme') || 'win95';
   document.documentElement.setAttribute('data-theme', savedTheme);
@@ -83,6 +95,7 @@ function setupAuthHandlers() {
   });
 
   logoutBtn.addEventListener('click', async () => {
+    resetToLoggedOutUI();
     await supabase.auth.signOut();
   });
 }
@@ -172,6 +185,7 @@ export async function loadUserProfile(userId: string) {
 
     // Detect if Owner Shahadah_Studios kicked this user
     if (lastKnownKickCount !== null && profile.kick_count > lastKnownKickCount) {
+      resetToLoggedOutUI();
       await supabase.auth.signOut();
       alert('You were KICKED from ChatGlobal by the Owner (Shahadah_Studios).');
       return;
@@ -203,33 +217,32 @@ export function initApp() {
   setupOwnerAdminHandlers();
   initChatHandlers(loadUserProfile);
 
-  supabase.auth.onAuthStateChange(async (_event, session) => {
+  supabase.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
+      const user = session.user;
       setAuthLoading(false, '');
 
-      // Show email prefix immediately while profile & messages fetch in parallel
-      const fallbackName = session.user.user_metadata?.username || session.user.email?.split('@')[0] || 'User';
+      const fallbackName =
+        user.user_metadata?.username || user.email?.split('@')[0] || 'User';
       currentUserDisplay.textContent = fallbackName;
 
-      // Switch screens immediately without waiting on database round-trips
+      // Show Owner UI immediately if metadata matches Shahadah_Studios
+      if (fallbackName.toLowerCase() === OWNER_USERNAME) {
+        ownerBadge.classList.remove('hidden');
+        toggleAdminPanelBtn.classList.remove('hidden');
+      }
+
+      // Switch screens immediately
       authView.classList.add('hidden');
       chatView.classList.remove('hidden');
 
-      // Run profile fetch and message fetch at the exact same time
-      await Promise.all([
-        loadUserProfile(session.user.id),
-        loadMessages(),
-      ]);
+      // Run DB calls outside the auth lock via setTimeout(0)
+      setTimeout(() => {
+        loadUserProfile(user.id);
+        loadMessages();
+      }, 0);
     } else {
-      currentProfile = null;
-      lastKnownKickCount = null;
-      setChatProfile(null);
-      setAuthLoading(false, '');
-      adminDrawer.classList.add('hidden');
-      toggleAdminPanelBtn.classList.add('hidden');
-      ownerBadge.classList.add('hidden');
-      chatView.classList.add('hidden');
-      authView.classList.remove('hidden');
+      resetToLoggedOutUI();
     }
   });
 }
