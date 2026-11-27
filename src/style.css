@@ -1,63 +1,98 @@
+/* =========================================================
+   THEME 1: WIN95 CLASSIC (Refined Y2K / Aero Vaporwave)
+   ========================================================= */
 :root, [data-theme="win95"] {
-  --bg-outer: #008080;
-  --bg-window: #c0c0c0;
-  --bg-input: #ffffff;
-  --text-main: #000000;
-  --text-muted: #404040;
-  --title-bg: linear-gradient(90deg, #000080, #1084d0);
-  --title-text: #ffffff;
-  --border-light: #ffffff;
-  --border-dark: #808080;
-  --accent: #000080;
-  --danger: #a80000;
-  --font-ui: 'VT323', monospace;
+  --bg-page: radial-gradient(circle at top left, #1e3c72, #2a5298, #0f2027);
+  --bg-card: rgba(244, 246, 251, 0.96);
+  --bg-surface: #ffffff;
+  --bg-bubble: #eef2f9;
+  --bg-bubble-owner: linear-gradient(135deg, #e0e7ff, #f3e8ff);
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --header-bg: linear-gradient(135deg, #1d4ed8, #4f46e5);
+  --header-text: #ffffff;
+  --border-color: rgba(148, 163, 184, 0.35);
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-text: #ffffff;
+  --danger: #ef4444;
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --glow: none;
 }
 
+/* =========================================================
+   THEME 2: CRT PHOSPHOR (Cyberpunk Emerald Glass)
+   ========================================================= */
 [data-theme="phosphor"] {
-  --bg-outer: #050a05;
-  --bg-window: #0a140a;
-  --bg-input: #000000;
-  --text-main: #33ff33;
-  --text-muted: #1f991f;
-  --title-bg: #143314;
-  --title-text: #33ff33;
-  --border-light: #33ff33;
-  --border-dark: #145214;
-  --accent: #33ff33;
-  --danger: #ff3333;
-  --font-ui: 'VT323', monospace;
+  --bg-page: radial-gradient(circle at center, #062116 0%, #020806 100%);
+  --bg-card: rgba(8, 22, 16, 0.94);
+  --bg-surface: #040d09;
+  --bg-bubble: rgba(16, 185, 129, 0.08);
+  --bg-bubble-owner: rgba(16, 185, 129, 0.18);
+  --text-main: #ecfdf5;
+  --text-muted: #6ee7b7;
+  --header-bg: linear-gradient(90deg, #047857, #059669);
+  --header-text: #ffffff;
+  --border-color: rgba(16, 185, 129, 0.3);
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-text: #022c22;
+  --danger: #f87171;
+  --danger-bg: rgba(248, 113, 113, 0.15);
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(16, 185, 129, 0.15);
+  --glow: 0 0 12px rgba(16, 185, 129, 0.35);
 }
 
+/* =========================================================
+   THEME 3: 80S SYNTHWAVE (Outrun Sunset & Neon Indigo)
+   ========================================================= */
 [data-theme="synthwave"] {
-  --bg-outer: #120428;
-  --bg-window: #240b4c;
-  --bg-input: #170633;
-  --text-main: #00f0ff;
-  --text-muted: #ff2a85;
-  --title-bg: linear-gradient(90deg, #ff2a85, #7928ca);
-  --title-text: #ffffff;
-  --border-light: #ff2a85;
-  --border-dark: #00f0ff;
-  --accent: #ff2a85;
-  --danger: #ff0055;
-  --font-ui: 'VT323', monospace;
+  --bg-page: linear-gradient(135deg, #0f0524 0%, #240b36 50%, #3b0a45 100%);
+  --bg-card: rgba(22, 11, 46, 0.92);
+  --bg-surface: #120829;
+  --bg-bubble: rgba(255, 255, 255, 0.06);
+  --bg-bubble-owner: linear-gradient(135deg, rgba(236, 72, 153, 0.22), rgba(139, 92, 246, 0.22));
+  --text-main: #f8fafc;
+  --text-muted: #c084fc;
+  --header-bg: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+  --header-text: #ffffff;
+  --border-color: rgba(236, 72, 153, 0.35);
+  --accent: #ec4899;
+  --accent-hover: #f472b6;
+  --accent-text: #ffffff;
+  --danger: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.15);
+  --shadow-card: 0 25px 65px rgba(0, 0, 0, 0.7), 0 0 35px rgba(236, 72, 153, 0.2);
+  --glow: 0 0 14px rgba(236, 72, 153, 0.45);
 }
 
+/* =========================================================
+   THEME 4: POCKET DMG (Warm Retro Handheld / Creamy Olive)
+   ========================================================= */
 [data-theme="gameboy"] {
-  --bg-outer: #306230;
-  --bg-window: #9bbc0f;
-  --bg-input: #8bac0f;
-  --text-main: #0f380f;
-  --text-muted: #306230;
-  --title-bg: #0f380f;
-  --title-text: #9bbc0f;
-  --border-light: #9bbc0f;
-  --border-dark: #0f380f;
-  --accent: #0f380f;
-  --danger: #0f380f;
-  --font-ui: 'VT323', monospace;
+  --bg-page: radial-gradient(circle at top, #526149, #2b3326);
+  --bg-card: #e4e6d9;
+  --bg-surface: #d4d8c3;
+  --bg-bubble: #c5cbb0;
+  --bg-bubble-owner: #b5be9a;
+  --text-main: #1d2618;
+  --text-muted: #4b5940;
+  --header-bg: linear-gradient(90deg, #3a4a31, #556b47);
+  --header-text: #f3f5ec;
+  --border-color: rgba(58, 74, 49, 0.25);
+  --accent: #4c3b6e; /* Classic DMG Purple Buttons */
+  --accent-hover: #604b8a;
+  --accent-text: #ffffff;
+  --danger: #9f2b3b;
+  --danger-bg: rgba(159, 43, 59, 0.12);
+  --shadow-card: 0 24px 55px rgba(0, 0, 0, 0.5);
+  --glow: none;
 }
 
+/* =========================================================
+   BASE RESET & LAYOUT
+   ========================================================= */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -65,224 +100,380 @@
 }
 
 body {
-  background: var(--bg-outer);
+  background: var(--bg-page);
   color: var(--text-main);
-  font-family: var(--font-ui);
-  font-size: 20px;
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 16px;
+  padding: 20px;
+  transition: background 0.35s ease;
 }
 
 .window-frame {
   width: 100%;
-  max-width: 820px;
-  background: var(--bg-window);
-  border-top: 3px solid var(--border-light);
-  border-left: 3px solid var(--border-light);
-  border-right: 3px solid var(--border-dark);
-  border-bottom: 3px solid var(--border-dark);
-  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.45);
+  max-width: 860px;
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s ease;
 }
 
+/* =========================================================
+   HEADER / TITLE BAR
+   ========================================================= */
 .title-bar {
-  background: var(--title-bg);
-  color: var(--title-text);
-  padding: 8px 12px;
+  background: var(--header-bg);
+  color: var(--header-text);
+  padding: 16px 22px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 .title-text {
-  font-weight: bold;
-  letter-spacing: 1px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .theme-controls select {
-  background: var(--bg-input);
-  color: var(--text-main);
-  font-family: var(--font-ui);
-  font-size: 18px;
-  border: 2px solid var(--border-dark);
-  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.2s ease;
 }
 
+.theme-controls select:hover {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.theme-controls select option {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+/* =========================================================
+   PANELS & AUTH FORM
+   ========================================================= */
 .panel {
-  padding: 18px;
+  padding: 24px;
 }
 
 .hidden {
   display: none !important;
 }
 
+#auth-view {
+  max-width: 460px;
+  margin: 16px auto;
+}
+
+#auth-view h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+
 .form-group {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 input[type="text"],
 input[type="email"],
 input[type="password"] {
-  background: var(--bg-input);
+  background: var(--bg-surface);
   color: var(--text-main);
-  font-family: var(--font-ui);
-  font-size: 20px;
-  padding: 8px;
-  border-top: 2px solid var(--border-dark);
-  border-left: 2px solid var(--border-dark);
-  border-right: 2px solid var(--border-light);
-  border-bottom: 2px solid var(--border-light);
+  font-family: inherit;
+  font-size: 0.98rem;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
   outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
 }
 
 .btn-row {
   display: flex;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 12px;
+  margin-top: 18px;
 }
 
+.btn-row .retro-btn {
+  flex: 1;
+}
+
+/* =========================================================
+   MODERN RETRO BUTTONS
+   ========================================================= */
 .retro-btn {
-  background: var(--bg-window);
-  color: var(--text-main);
-  font-family: var(--font-ui);
-  font-size: 20px;
-  font-weight: bold;
-  padding: 6px 16px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 10px;
   cursor: pointer;
-  border-top: 2px solid var(--border-light);
-  border-left: 2px solid var(--border-light);
-  border-right: 2px solid var(--border-dark);
-  border-bottom: 2px solid var(--border-dark);
+  box-shadow: var(--glow);
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.retro-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
 }
 
 .retro-btn:active {
-  border-top: 2px solid var(--border-dark);
-  border-left: 2px solid var(--border-dark);
-  border-right: 2px solid var(--border-light);
-  border-bottom: 2px solid var(--border-light);
+  transform: translateY(1px);
+}
+
+#signup-btn {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: none;
+}
+
+#signup-btn:hover {
+  background: var(--bg-bubble);
 }
 
 .retro-btn.small {
-  padding: 3px 10px;
-  font-size: 17px;
+  padding: 7px 13px;
+  font-size: 0.8rem;
+  border-radius: 8px;
 }
 
 .retro-btn.danger {
-  color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+  box-shadow: none;
 }
 
+.retro-btn.danger:hover {
+  opacity: 0.9;
+}
+
+/* =========================================================
+   USER BAR & OWNER BADGE
+   ========================================================= */
 .user-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 10px;
-  margin-bottom: 10px;
-  border-bottom: 2px dashed var(--border-dark);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
   flex-wrap: wrap;
+  gap: 10px;
+}
+
+.user-bar > div {
+  display: flex;
   gap: 8px;
 }
 
 .badge {
+  display: inline-block;
   background: var(--accent);
-  color: var(--title-text);
-  padding: 1px 6px;
-  font-size: 16px;
+  color: var(--accent-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+  box-shadow: var(--glow);
 }
 
+/* =========================================================
+   OWNER ADMIN CONSOLE (Shahadah_Studios)
+   ========================================================= */
 .admin-drawer {
-  background: var(--bg-input);
-  border: 2px solid var(--danger);
-  padding: 10px;
-  margin-bottom: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.admin-drawer h3 {
+  font-size: 0.95rem;
+  color: var(--danger);
+  margin-bottom: 10px;
 }
 
 .admin-actions {
   display: flex;
-  gap: 8px;
-  margin: 8px 0;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
 }
 
 .user-list {
-  margin-top: 8px;
-  max-height: 150px;
+  max-height: 160px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .user-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px dotted var(--border-dark);
-  padding-bottom: 4px;
+  background: var(--bg-bubble);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
 }
 
 .user-item-actions {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
+/* =========================================================
+   CHAT MESSAGES & BUBBLES
+   ========================================================= */
 .messages-box {
-  height: 360px;
+  height: 400px;
   overflow-y: auto;
-  background: var(--bg-input);
-  padding: 12px;
-  margin-bottom: 12px;
-  border-top: 2px solid var(--border-dark);
-  border-left: 2px solid var(--border-dark);
-  border-right: 2px solid var(--border-light);
-  border-bottom: 2px solid var(--border-light);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+}
+
+/* Sleek Scrollbar */
+.messages-box::-webkit-scrollbar,
+.user-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-box::-webkit-scrollbar-thumb,
+.user-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
 }
 
 .msg-row {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: 12px;
+  background: var(--bg-bubble);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
   word-break: break-word;
+  animation: fadeIn 0.2s ease;
 }
 
-.msg-meta {
-  color: var(--text-muted);
-  font-size: 16px;
+.msg-row:has(.is-owner) { 
+background: var(--bg-bubble-owner); 
+border-color: var(--accent); 
 }
-
+@keyframes fadeIn { 
+from { opacity: 0; transform: translateY(4px); } 
+to { opacity: 1; transform: translateY(0); } 
+}
+.msg-meta { 
+font-family: 'JetBrains Mono', monospace; 
+color: var(--text-muted); 
+font-size: 0.75rem; 
+margin-right: 6px; 
+}
+.msg-author {
+font-weight: 700;
+margin-right: 4px;
+}
 .msg-author.is-owner {
-  color: var(--accent);
-  font-weight: bold;
+color: var(--accent);
 }
-
 .del-msg-btn {
-  background: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  font-family: var(--font-ui);
-  cursor: pointer;
-  padding: 0 5px;
-  font-size: 15px;
+background: var(--danger-bg);
+border: none;
+color: var(--danger);
+border-radius: 6px;
+cursor: pointer;
+padding: 3px 8px;
+font-size: 0.75rem;
+font-weight: 700;
+transition: background 0.2s ease;
 }
-
+.del-msg-btn:hover {
+background: var(--danger);
+color: #ffffff;
+}
+/* =========================================================
+CHAT INPUT ROW
+========================================================= */
 .chat-input-row {
-  display: flex;
-  gap: 8px;
+display: flex;
+gap: 10px;
 }
-
 .chat-input-row input {
-  flex: 1;
+flex: 1;
 }
-
 .status-msg {
-  margin-top: 10px;
-  color: var(--danger);
+margin-top: 12px;
+font-size: 0.9rem;
+font-weight: 600;
+color: var(--danger);
+text-align: center;
 }
