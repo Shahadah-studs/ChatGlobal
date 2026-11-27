@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="win95">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGlobal / Retro Global Relay</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="window-frame">
+    <!-- Title Bar -->
+    <header class="title-bar">
+      <div class="title-text">ChatGlobal — Global Relay</div>
+      <div class="theme-controls">
+        <label for="theme-select">THEME:</label>
+        <select id="theme-select">
+          <option value="win95">Win95 Classic</option>
+          <option value="phosphor">CRT Phosphor</option>
+          <option value="synthwave">80s Synthwave</option>
+          <option value="gameboy">Pocket DMG</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Auth Section -->
+    <section id="auth-view" class="panel">
+      <h2>SYSTEM LOGIN / REGISTER</h2>
+      <p class="subtitle">Enter credentials to connect to the global channel.</p>
+      
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="username-input">Handle (Username for Signup):</label>
+          <input type="text" id="username-input" placeholder="e.g. Shahadah_Studios" />
+        </div>
+        <div class="form-group">
+          <label for="email-input">Email Address:</label>
+          <input type="email" id="email-input" required placeholder="user@domain.com" />
+        </div>
+        <div class="form-group">
+          <label for="password-input">Password:</label>
+          <input type="password" id="password-input" required placeholder="••••••••" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="login-btn" class="retro-btn">LOGIN</button>
+          <button type="button" id="signup-btn" class="retro-btn">SIGN UP</button>
+        </div>
+      </form>
+      <p id="auth-status" class="status-msg"></p>
+    </section>
+
+    <!-- Chat Section -->
+    <section id="chat-view" class="panel hidden">
+      <div class="user-bar">
+        <span>
+          Connected as: <strong id="current-user-display"></strong>
+          <span id="owner-badge" class="badge hidden">[OWNER]</span>
+        </span>
+        <div>
+          <button id="toggle-admin-panel" class="retro-btn small hidden">OWNER ADMIN</button>
+          <button id="logout-btn" class="retro-btn small">DISCONNECT</button>
+        </div>
+      </div>
+
+      <!-- OWNER ONLY Admin Console (Strictly Shahadah_Studios) -->
+      <div id="admin-drawer" class="admin-drawer hidden">
+        <h3>OWNER ADMIN CONSOLE — Shahadah_Studios</h3>
+        <div class="admin-actions">
+          <button id="clear-chat-btn" class="retro-btn danger small">PURGE ALL MESSAGES</button>
+          <button id="refresh-users-btn" class="retro-btn small">REFRESH USER LIST</button>
+        </div>
+        <div id="user-list" class="user-list"></div>
+      </div>
+
+      <!-- Message Feed -->
+      <div id="messages-box" class="messages-box"></div>
+
+      <!-- Message Input -->
+      <form id="chat-form" class="chat-input-row">
+        <input type="text" id="message-input" placeholder="Type a global message..." maxlength="500" required autocomplete="off" />
+        <button type="submit" class="retro-btn">SEND</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
