@@ -1,4 +1,4 @@
-import { supabase, Profile, ChatMessage } from './supabase';
+import { supabase, OWNER_USERNAME, Profile, ChatMessage } from './supabase';
 import { censorMessage } from './swearfilter';
 import { setReplyBanner, hideReplyBanner, renderMessageBubble } from './chatUI';
 import {
@@ -9,10 +9,13 @@ import {
 } from './chatSocial';
 
 const BASE_TITLE = document.title;
+const COOLDOWN_SECONDS = 5;
+const MAX_STORED_MESSAGES = 150;
 
 const messagesBox = document.getElementById('messages-box') as HTMLElement;
 const chatForm = document.getElementById('chat-form') as HTMLFormElement;
 const messageInput = document.getElementById('message-input') as HTMLInputElement;
+const sendBtn = chatForm.querySelector('button[type="submit"]') as HTMLButtonElement;
 const toggleEmojiBtn = document.getElementById('toggle-emoji-btn') as HTMLButtonElement;
 const emojiDrawer = document.getElementById('emoji-drawer') as HTMLElement;
 const onlinePill = document.getElementById('online-pill') as HTMLButtonElement;
@@ -31,12 +34,40 @@ const knownUsernames = new Set<string>(['Shahadah_Studios']);
 let activeReply: { username: string; snippet: string } | null = null;
 let unreadCount = 0;
 
+// Cooldown & anti-duplicate state
+let isCoolingDown = false;
+let cooldownTimerId: number | null = null;
+let lastSentNormalized = '';
+
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && unreadCount > 0) {
     unreadCount = 0;
     document.title = BASE_TITLE;
   }
 });
+
+function startSendCooldown() {
+  if (!sendBtn) return;
+  if (cooldownTimerId) clearInterval(cooldownTimerId);
+
+  let remaining = COOLDOWN_SECONDS;
+  isCoolingDown = true;
+  sendBtn.disabled = true;
+  sendBtn.textContent = `${remaining}s`;
+
+  cooldownTimerId = window.setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      if (cooldownTimerId) clearInterval(cooldownTimerId);
+      cooldownTimerId = null;
+      isCoolingDown = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'SEND';
+    } else {
+      sendBtn.textContent = `${remaining}s`;
+    }
+  }, 1000);
+}
 
 function setReply(username: string, rawContent: string) {
   const clean = censorMessage(rawContent).replace(/^↩\s*@[^:]+:\s*"[^"]*"\s*\|\s*/, '');
@@ -70,9 +101,14 @@ export function setChatProfile(profile: Profile | null) {
 
   if (profile.is_banned) {
     messageInput.disabled = true;
+    if (sendBtn) sendBtn.disabled = true;
     messageInput.placeholder = 'YOU ARE BANNED BY OWNER Shahadah_Studios.';
   } else {
     messageInput.disabled = false;
+    if (sendBtn && !isCoolingDown) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'SEND';
+    }
     messageInput.placeholder = 'Type a global message... (use @username to mention)';
   }
 }
@@ -106,7 +142,7 @@ export async function loadMessages() {
     .from('messages')
     .select('*')
     .order('created_at', { ascending: true })
-    .limit(100);
+    .limit(60);
 
   messagesBox.innerHTML = '';
   ((data as ChatMessage[]) || []).forEach((m) => renderMessage(m, false));
@@ -115,6 +151,21 @@ export async function loadMessages() {
 
 export async function deleteMessage(id: number) {
   await supabase.from('messages').delete().eq('id', id);
+}
+
+async function autoTrimOldMessages() {
+  if (activeProfile?.username.toLowerCase() !== OWNER_USERNAME) return;
+
+  const { data: oldMsgs } = await supabase
+    .from('messages')
+    .select('id')
+    .order('created_at', { ascending: false })
+    .range(MAX_STORED_MESSAGES, MAX_STORED_MESSAGES + 50);
+
+  if (oldMsgs && oldMsgs.length > 0) {
+    const idsToDelete = oldMsgs.map((m) => m.id);
+    await supabase.from('messages').delete().in('id', idsToDelete);
+  }
 }
 
 function handleMentionAutocomplete() {
@@ -127,7 +178,7 @@ function handleMentionAutocomplete() {
     return;
   }
 
-  const query = match[1].toLowerCase();
+  const query = match.toLowerCase();
   const candidates = Array.from(new Set([...onlineUsernames, ...knownUsernames]))
     .filter((u) => u.toLowerCase().startsWith(query))
     .slice(0, 6);
@@ -168,12 +219,27 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
 
   chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!activeProfile || activeProfile.is_banned) return;
+    if (!activeProfile || activeProfile.is_banned || isCoolingDown) return;
 
-    const rawInput = messageInput.value.trim();
-    if (!rawInput) return;
+    // Compress extra whitespace and cap at 350 chars to save DB space
+    const compressed = messageInput.value.replace(/\s+/g, ' ').trim().slice(0, 350);
+    if (!compressed) return;
 
-    const safeInput = censorMessage(rawInput);
+    const isOwner = activeProfile.username.toLowerCase() === OWNER_USERNAME;
+
+    // Block identical back-to-back duplicate spam for regular users
+    if (!isOwner && compressed.toLowerCase() === lastSentNormalized) {
+      messageInput.value = '';
+      return;
+    }
+
+    lastSentNormalized = compressed.toLowerCase();
+
+    if (!isOwner) {
+      startSendCooldown();
+    }
+
+    const safeInput = censorMessage(compressed);
     const content = activeReply
       ? `↩ @${activeReply.username}: "${activeReply.snippet}" | ${safeInput}`
       : safeInput;
@@ -191,6 +257,8 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
 
     if (error) {
       alert(`Failed to send: ${error.message}`);
+    } else {
+      autoTrimOldMessages();
     }
   });
 
@@ -239,27 +307,27 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
       activeTypers.set(typer, timeoutId);
       updateTypingBanner(activeTypers);
     })
-    .on('broadcast', { event: 'reaction' }, ({ payload }) => {
-      const { msgId, emoji, username } = payload || {};
-      if (!msgId || !emoji || !username || username === activeProfile?.username) return;
-      toggleReactionState(msgId, emoji, username, activeProfile);
-    })
-    .subscribe(async (status) => {
-      if (status === 'SUBSCRIBED' && activeProfile) {
-        await chatChannel?.track({
-          username: activeProfile.username,
-          online_at: new Date().toISOString(),
-        });
-      }
-    });
 
-  supabase
-    .channel('public:profiles')
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
-      const updated = payload.new as Profile;
-      if (activeProfile && updated.id === activeProfile.id) {
-        onProfileUpdate(activeProfile.id);
-      }
-    })
-    .subscribe();
+.on('broadcast', { event: 'reaction' }, ({ payload }) => {
+const { msgId, emoji, username } = payload || {};
+if (!msgId || !emoji || !username || username === activeProfile?.username) return;
+toggleReactionState(msgId, emoji, username, activeProfile);
+})
+.subscribe(async (status) => {
+if (status === 'SUBSCRIBED' && activeProfile) {
+await chatChannel?.track({
+username: activeProfile.username,
+online_at: new Date().toISOString(),
+});
+}
+});
+supabase
+.channel('public:profiles')
+.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
+const updated = payload.new as Profile;
+if (activeProfile && updated.id === activeProfile.id) {
+onProfileUpdate(activeProfile.id);
+}
+})
+.subscribe();
 }
