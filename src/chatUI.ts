@@ -51,7 +51,7 @@ function formatMessageContent(
       container.appendChild(document.createTextNode(bodyText.slice(lastIndex, match.index)));
     }
 
-    const token = match[0];
+    const token = match;
     if (token.startsWith('http://') || token.startsWith('https://')) {
       const link = document.createElement('a');
       link.href = token;
@@ -92,7 +92,11 @@ export interface MessageCallbacks {
   onReact: (msgId: number, emoji: string) => void;
 }
 
-export function renderMessageBubble(msg: ChatMessage, callbacks: MessageCallbacks) {
+export function renderMessageBubble(
+  msg: ChatMessage,
+  callbacks: MessageCallbacks,
+  prepend = false
+) {
   if (document.getElementById(`msg-${msg.id}`)) return;
 
   const { activeProfile, onReply, onDelete, onReact } = callbacks;
@@ -177,6 +181,16 @@ export function renderMessageBubble(msg: ChatMessage, callbacks: MessageCallback
   }
 
   row.appendChild(rowActions);
-  messagesBox.appendChild(row);
-  messagesBox.scrollTop = messagesBox.scrollHeight;
+
+  if (prepend) {
+    const loadBtn = document.getElementById('load-more-btn');
+    if (loadBtn && loadBtn.parentElement === messagesBox) {
+      loadBtn.after(row);
+    } else {
+      messagesBox.prepend(row);
+    }
+  } else {
+    messagesBox.appendChild(row);
+    messagesBox.scrollTop = messagesBox.scrollHeight;
+  }
 }
