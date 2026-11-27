@@ -148,11 +148,85 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
 
   body.append(topRow, statsGrid);
 
+  // Hidden Edit Username Form (Shown when user clicks Edit Username)
+  const editWrap = document.createElement('div');
+  editWrap.className = 'edit-username-box hidden';
+
+  const editInput = document.createElement('input');
+  editInput.type = 'text';
+  editInput.value = target.username;
+  editInput.maxLength = 24;
+  editInput.placeholder = 'Enter new username (letters, numbers, _)';
+
+  const saveNameBtn = document.createElement('button');
+  saveNameBtn.type = 'button';
+  saveNameBtn.className = 'retro-btn small';
+  saveNameBtn.textContent = 'SAVE';
+
+  const editError = document.createElement('p');
+  editError.className = 'status-msg';
+  editError.style.marginTop = '4px';
+
+  saveNameBtn.onclick = async () => {
+    const cleanName = editInput.value.trim();
+    if (!/^[a-zA-Z0-9_]{3,24}$/.test(cleanName)) {
+      editError.textContent = 'Use 3–24 letters, numbers, or underscores only.';
+      return;
+    }
+    if (cleanName.toLowerCase() === OWNER_USERNAME && !isTargetOwner) {
+      editError.textContent = 'USERNAME TAKEN!';
+      return;
+    }
+
+    saveNameBtn.disabled = true;
+    saveNameBtn.textContent = 'SAVING...';
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ username: cleanName })
+      .eq('id', target.id);
+
+    if (error) {
+      saveNameBtn.disabled = false;
+      saveNameBtn.textContent = 'SAVE';
+      editError.textContent = error.message.toLowerCase().includes('unique')
+        ? 'USERNAME TAKEN!'
+        : `ERROR: ${error.message}`;
+      return;
+    }
+
+    // Update top bar display immediately
+    const topDisplay = document.getElementById('current-user-display');
+    if (topDisplay) topDisplay.textContent = cleanName;
+    if (viewerProfile) viewerProfile.username = cleanName;
+
+    openProfileModal(cleanName, viewerProfile);
+  };
+
+  const editRow = document.createElement('div');
+  editRow.className = 'chat-input-row';
+  editRow.append(editInput, saveNameBtn);
+  editWrap.append(editRow, editError);
+  body.appendChild(editWrap);
+
   const actionRow = document.createElement('div');
   actionRow.className = 'modal-actions';
 
   if (isSelf) {
+    if (!isTargetOwner) {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'retro-btn small';
+      editBtn.textContent = '✏️ EDIT USERNAME';
+      editBtn.onclick = () => {
+        editWrap.classList.toggle('hidden');
+        editInput.focus();
+      };
+      actionRow.appendChild(editBtn);
+    }
+
     const rerollBtn = document.createElement('button');
+    rerollBtn.type = 'button';
     rerollBtn.className = 'retro-btn small';
     rerollBtn.textContent = '🎲 RANDOMIZE AVATAR COLOR';
     rerollBtn.onclick = () => {
