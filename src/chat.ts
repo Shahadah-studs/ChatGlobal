@@ -18,7 +18,7 @@ import {
 } from './chat2';
 
 const BASE_TITLE = document.title;
-const INITIAL_FETCH_LIMIT = 15;
+const INITIAL_FETCH_LIMIT = 5;
 const LOAD_MORE_BATCH = 5;
 
 const messagesBox = document.getElementById('messages-box') as HTMLElement;
