@@ -9,6 +9,7 @@ const chatView = document.getElementById('chat-view') as HTMLElement;
 const authForm = document.getElementById('auth-form') as HTMLFormElement;
 const loginBtn = document.getElementById('login-btn') as HTMLButtonElement;
 const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
+const githubLoginBtn = document.getElementById('github-login-btn') as HTMLButtonElement;
 const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
 const authStatus = document.getElementById('auth-status') as HTMLElement;
 
@@ -35,6 +36,7 @@ function isOwnerUser(profile: Profile | null): boolean {
 function setAuthLoading(isLoading: boolean, statusText = '') {
   loginBtn.disabled = isLoading;
   signupBtn.disabled = isLoading;
+  if (githubLoginBtn) githubLoginBtn.disabled = isLoading;
   loginBtn.textContent = isLoading ? 'CONNECTING...' : 'LOGIN';
   authStatus.textContent = statusText;
 }
@@ -92,6 +94,19 @@ function setupAuthHandlers() {
       setAuthLoading(false, `ERROR: ${error.message}`);
     } else {
       setAuthLoading(false, 'Account created! You can now log in.');
+    }
+  });
+
+  githubLoginBtn?.addEventListener('click', async () => {
+    setAuthLoading(true, 'Redirecting to GitHub...');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'github',
+      options: {
+        redirectTo: 'https://duckdns.org',
+      },
+    });
+    if (error) {
+      setAuthLoading(false, `ERROR: ${error.message}`);
     }
   });
 
@@ -215,7 +230,6 @@ export function initApp() {
   setupOwnerAdminHandlers();
   initChatHandlers(loadUserProfile);
 
-  // Clicking your own name at the top opens your profile & avatar randomizer
   currentUserDisplay.style.cursor = 'pointer';
   currentUserDisplay.title = 'Click to view your profile & randomize avatar color';
   currentUserDisplay.addEventListener('click', () => {
@@ -230,7 +244,10 @@ export function initApp() {
       setAuthLoading(false, '');
 
       const fallbackName =
-        user.user_metadata?.username || user.email?.split('@')[0] || 'User';
+        user.user_metadata?.username ||
+        user.user_metadata?.user_name ||
+        user.email?.split('@')[0] ||
+        'User';
       currentUserDisplay.textContent = fallbackName;
 
       if (fallbackName.toLowerCase() === OWNER_USERNAME) {
