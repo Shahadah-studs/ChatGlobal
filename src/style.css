@@ -598,3 +598,66 @@ text-align: center;
   gap: 8px;
   flex-wrap: wrap;
 }
+.typing-indicator {
+  min-height: 22px;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.emoji-drawer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.emoji-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 1.25rem;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.emoji-btn:hover {
+  background: var(--bg-bubble);
+  border-color: var(--border-color);
+  transform: scale(1.15);
+}
+
+.chat-link {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.chat-link:hover {
+  opacity: 0.85;
+}
+
+.chat-mention {
+  background: rgba(99, 102, 241, 0.18);
+  color: var(--accent);
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.chat-mention:hover {
+  text-decoration: underline;
+}
+
+.msg-row.msg-mentioned {
+  border-left: 4px solid var(--accent);
+  background: var(--bg-bubble-owner);
+}
