@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChatGlobal / Chat and relax</title>
+  <title>ChatGlobal - Chat and relax</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
   <div class="window-frame">
-    <!-- Title Bar -->
     <header class="title-bar">
-      <div class="title-text">ChatGlobal - Chat with all!</div>
+      <div class="title-text">ChatGlobal</div>
       <div class="theme-controls">
         <label for="theme-select">THEME:</label>
         <select id="theme-select">
@@ -24,7 +23,6 @@
       </div>
     </header>
 
-    <!-- Auth Section -->
     <section id="auth-view" class="panel">
       <h2>SYSTEM LOGIN / REGISTER</h2>
       <p class="subtitle">Enter credentials to connect to the global channel.</p>
@@ -50,20 +48,24 @@
       <p id="auth-status" class="status-msg"></p>
     </section>
 
-    <!-- Chat Section -->
     <section id="chat-view" class="panel hidden">
       <div class="user-bar">
         <span>
           Connected as: <strong id="current-user-display"></strong>
           <span id="owner-badge" class="badge hidden">[OWNER]</span>
+          <button type="button" id="online-pill" class="online-pill" title="Click to see who is online">🟢 1 Online</button>
         </span>
         <div>
-          <button id="toggle-admin-panel" class="retro-btn small hidden">Admin panel</button>
+          <button id="toggle-admin-panel" class="retro-btn small hidden">ADMIN PANEL</button>
           <button id="logout-btn" class="retro-btn small">DISCONNECT</button>
         </div>
       </div>
 
-      <!-- OWNER ONLY Admin Console (Strictly Shahadah_Studios) -->
+      <div id="online-drawer" class="online-drawer hidden">
+        <div class="online-drawer-title">ONLINE NOW</div>
+        <div id="online-users-list" class="online-users-list"></div>
+      </div>
+
       <div id="admin-drawer" class="admin-drawer hidden">
         <h3>Admin panel</h3>
         <div class="admin-actions">
@@ -73,13 +75,17 @@
         <div id="user-list" class="user-list"></div>
       </div>
 
-      <!-- Message Feed -->
       <div id="messages-box" class="messages-box"></div>
 
-      <!-- Live Typing Indicator -->
       <div id="typing-indicator" class="typing-indicator"></div>
 
-      <!-- Quick Emoji Bar -->
+      <div id="reply-banner" class="reply-banner hidden">
+        <span id="reply-preview-text"></span>
+        <button type="button" id="cancel-reply-btn" class="del-msg-btn">X</button>
+      </div>
+
+      <div id="mention-popup" class="mention-popup hidden"></div>
+
       <div id="emoji-drawer" class="emoji-drawer hidden">
         <button type="button" class="emoji-btn">😀</button>
         <button type="button" class="emoji-btn">😂</button>
@@ -95,7 +101,6 @@
         <button type="button" class="emoji-btn">👾</button>
       </div>
 
-      <!-- Message Input -->
       <form id="chat-form" class="chat-input-row">
         <button type="button" id="toggle-emoji-btn" class="retro-btn small" title="Insert Emoji">😀</button>
         <input type="text" id="message-input" placeholder="Type a global message..." maxlength="500" required autocomplete="off" />
