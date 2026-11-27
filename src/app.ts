@@ -6,6 +6,7 @@ const themeSelect = document.getElementById('theme-select') as HTMLSelectElement
 const authView = document.getElementById('auth-view') as HTMLElement;
 const chatView = document.getElementById('chat-view') as HTMLElement;
 const authForm = document.getElementById('auth-form') as HTMLFormElement;
+const loginBtn = document.getElementById('login-btn') as HTMLButtonElement;
 const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
 const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
 const authStatus = document.getElementById('auth-status') as HTMLElement;
@@ -30,6 +31,13 @@ function isOwnerUser(profile: Profile | null): boolean {
   return profile.username.toLowerCase() === OWNER_USERNAME;
 }
 
+function setAuthLoading(isLoading: boolean, statusText = '') {
+  loginBtn.disabled = isLoading;
+  signupBtn.disabled = isLoading;
+  loginBtn.textContent = isLoading ? 'CONNECTING...' : 'LOGIN';
+  authStatus.textContent = statusText;
+}
+
 function setupThemeSwitcher() {
   const savedTheme = localStorage.getItem('chatglobal-theme') || 'win95';
   document.documentElement.setAttribute('data-theme', savedTheme);
@@ -45,12 +53,14 @@ function setupThemeSwitcher() {
 function setupAuthHandlers() {
   authForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    authStatus.textContent = 'Connecting...';
+    setAuthLoading(true, 'Authenticating...');
     const { error } = await supabase.auth.signInWithPassword({
       email: emailInput.value.trim(),
       password: passwordInput.value,
     });
-    if (error) authStatus.textContent = `ERROR: ${error.message}`;
+    if (error) {
+      setAuthLoading(false, `ERROR: ${error.message}`);
+    }
   });
 
   signupBtn.addEventListener('click', async () => {
@@ -59,16 +69,16 @@ function setupAuthHandlers() {
       authStatus.textContent = 'ERROR: Enter a Handle/Username to register.';
       return;
     }
-    authStatus.textContent = 'Registering user...';
+    setAuthLoading(true, 'Creating account...');
     const { error } = await supabase.auth.signUp({
       email: emailInput.value.trim(),
       password: passwordInput.value,
       options: { data: { username } },
     });
     if (error) {
-      authStatus.textContent = `ERROR: ${error.message}`;
+      setAuthLoading(false, `ERROR: ${error.message}`);
     } else {
-      authStatus.textContent = 'Account created! Check email or login now.';
+      setAuthLoading(false, 'Account created! You can now log in.');
     }
   });
 
@@ -101,6 +111,7 @@ function setupOwnerAdminHandlers() {
 async function loadUsersForOwner() {
   if (!isOwnerUser(currentProfile)) return;
 
+  userListEl.innerHTML = '<div class="user-item">Loading users...</div>';
   const { data } = await supabase.from('profiles').select('*').order('username');
   userListEl.innerHTML = '';
 
@@ -175,7 +186,9 @@ export async function loadUserProfile(userId: string) {
     if (isOwnerUser(currentProfile)) {
       ownerBadge.classList.remove('hidden');
       toggleAdminPanelBtn.classList.remove('hidden');
-      await loadUsersForOwner();
+      if (!adminDrawer.classList.contains('hidden')) {
+        loadUsersForOwner();
+      }
     } else {
       ownerBadge.classList.add('hidden');
       toggleAdminPanelBtn.classList.add('hidden');
@@ -192,20 +205,31 @@ export function initApp() {
 
   supabase.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user) {
-      await loadUserProfile(session.user.id);
+      setAuthLoading(false, '');
+
+      // Show email prefix immediately while profile & messages fetch in parallel
+      const fallbackName = session.user.user_metadata?.username || session.user.email?.split('@')[0] || 'User';
+      currentUserDisplay.textContent = fallbackName;
+
+      // Switch screens immediately without waiting on database round-trips
       authView.classList.add('hidden');
       chatView.classList.remove('hidden');
-      await loadMessages();
+
+      // Run profile fetch and message fetch at the exact same time
+      await Promise.all([
+        loadUserProfile(session.user.id),
+        loadMessages(),
+      ]);
     } else {
       currentProfile = null;
       lastKnownKickCount = null;
       setChatProfile(null);
+      setAuthLoading(false, '');
       adminDrawer.classList.add('hidden');
       toggleAdminPanelBtn.classList.add('hidden');
       ownerBadge.classList.add('hidden');
       chatView.classList.add('hidden');
       authView.classList.remove('hidden');
-      authStatus.textContent = '';
     }
   });
 }
