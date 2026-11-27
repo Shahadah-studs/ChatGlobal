@@ -10,6 +10,7 @@ const authForm = document.getElementById('auth-form') as HTMLFormElement;
 const loginBtn = document.getElementById('login-btn') as HTMLButtonElement;
 const signupBtn = document.getElementById('signup-btn') as HTMLButtonElement;
 const githubLoginBtn = document.getElementById('github-login-btn') as HTMLButtonElement;
+const discordLoginBtn = document.getElementById('discord-login-btn') as HTMLButtonElement;
 const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
 const authStatus = document.getElementById('auth-status') as HTMLElement;
 
@@ -37,6 +38,7 @@ function setAuthLoading(isLoading: boolean, statusText = '') {
   loginBtn.disabled = isLoading;
   signupBtn.disabled = isLoading;
   if (githubLoginBtn) githubLoginBtn.disabled = isLoading;
+  if (discordLoginBtn) discordLoginBtn.disabled = isLoading;
   loginBtn.textContent = isLoading ? 'CONNECTING...' : 'LOGIN';
   authStatus.textContent = statusText;
 }
@@ -101,6 +103,19 @@ function setupAuthHandlers() {
     setAuthLoading(true, 'Redirecting to GitHub...');
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'github',
+      options: {
+        redirectTo: 'https://duckdns.org',
+      },
+    });
+    if (error) {
+      setAuthLoading(false, `ERROR: ${error.message}`);
+    }
+  });
+
+  discordLoginBtn?.addEventListener('click', async () => {
+    setAuthLoading(true, 'Redirecting to Discord...');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'discord',
       options: {
         redirectTo: 'https://duckdns.org',
       },
@@ -231,7 +246,7 @@ export function initApp() {
   initChatHandlers(loadUserProfile);
 
   currentUserDisplay.style.cursor = 'pointer';
-  currentUserDisplay.title = 'Click to view your profile & randomize avatar color';
+  currentUserDisplay.title = 'Click to view your profile & customize avatar';
   currentUserDisplay.addEventListener('click', () => {
     if (currentProfile) {
       openProfileModal(currentProfile.username, currentProfile);
@@ -246,7 +261,8 @@ export function initApp() {
       const fallbackName =
         user.user_metadata?.username ||
         user.user_metadata?.user_name ||
-        user.email?.split('@')[0] ||
+        user.user_metadata?.full_name ||
+        user.email?.split('@') ||
         'User';
       currentUserDisplay.textContent = fallbackName;
 
