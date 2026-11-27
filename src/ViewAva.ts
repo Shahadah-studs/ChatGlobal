@@ -47,6 +47,15 @@ export function createLetterAvatar(username: string, size: 'sm' | 'lg' = 'sm'): 
   return ava;
 }
 
+function getUserRankBadge(msgCount: number, isOwner: boolean): { title: string; color: string } {
+  if (isOwner) return { title: '👑 Platform Owner', color: '#f59e0b' };
+  if (msgCount >= 100) return { title: '🔥 Chat Legend', color: '#ec4899' };
+  if (msgCount >= 50) return { title: '⚡ Veteran', color: '#8b5cf6' };
+  if (msgCount >= 20) return { title: '💬 Regular', color: '#10b981' };
+  if (msgCount >= 5) return { title: '✨ Chatter', color: '#3b82f6' };
+  return { title: '🌱 Newcomer', color: '#6b7280' };
+}
+
 let modalOverlay: HTMLElement | null = null;
 
 function ensureModal(): HTMLElement {
@@ -103,6 +112,7 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
   const joinedDate = (target as any).created_at
     ? new Date((target as any).created_at).toLocaleDateString()
     : 'Member';
+  const rank = getUserRankBadge(msgCount, isTargetOwner);
 
   body.innerHTML = '';
 
@@ -123,14 +133,15 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
 
   const statusLine = document.createElement('p');
   statusLine.className = 'subtitle';
-  statusLine.style.marginBottom = '0';
-  statusLine.textContent = target.is_banned
-    ? 'Status: BANNED'
-    : isTargetOwner
-    ? 'Role: Platform Owner'
-    : 'Role: Global Chatter';
+  statusLine.style.marginBottom = '4px';
+  statusLine.textContent = target.is_banned ? 'Status: BANNED' : 'Status: Active';
 
-  infoCol.append(nameHeading, statusLine);
+  const rankPill = document.createElement('span');
+  rankPill.className = 'rank-pill';
+  rankPill.style.background = rank.color;
+  rankPill.textContent = rank.title;
+
+  infoCol.append(nameHeading, statusLine, rankPill);
   topRow.append(bigAva, infoCol);
 
   const statsGrid = document.createElement('div');
@@ -148,7 +159,6 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
 
   body.append(topRow, statsGrid);
 
-  // Hidden Edit Username Form (Shown when user clicks Edit Username)
   const editWrap = document.createElement('div');
   editWrap.className = 'edit-username-box hidden';
 
@@ -195,7 +205,6 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
       return;
     }
 
-    // Update top bar display immediately
     const topDisplay = document.getElementById('current-user-display');
     if (topDisplay) topDisplay.textContent = cleanName;
     if (viewerProfile) viewerProfile.username = cleanName;
