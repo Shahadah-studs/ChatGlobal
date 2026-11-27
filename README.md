@@ -1,6 +1,6 @@
 # ChatGlobal
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-ChatGlobal-2563eb?style=for-the-badge)](https://shahadah-studs.github.io/ChatGlobal/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-ChatGlobal-2563eb?style=for-the-badge)](https://shahadah-studs.github.io/ChatGlobal/) [![Deploy ChatGlobal to GitHub Pages](https://github.com/Shahadah-studs/ChatGlobal/actions/workflows/deploy.yml/badge.svg)](https://github.com/Shahadah-studs/ChatGlobal/actions/workflows/deploy.yml)
 
 ChatGlobal is a real-time global chat application with a retro desktop interface. It uses Supabase for authentication, profiles, message storage, presence, and live updates, with a TypeScript and Vite frontend.
 
