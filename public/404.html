@@ -1,17 +1,303 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Redirecting... - ChatGlobal</title>
-  <script>
-    const path = window.location.pathname;
-    if (path.startsWith('/users/')) {
-      const username = decodeURIComponent(path.slice('/users/'.length).replace(/\/$/, ''));
-      window.location.replace('/?u=' + encodeURIComponent(username));
-    } else {
-      window.location.replace('/');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - Signal Lost | ChatGlobal</title>
+  <!-- Fallback Meta Refresh -->
+  <meta http-equiv="refresh" content="10;url=/">
+  <style>
+    :root {
+      --bg-color: #0d0d15;
+      --win-bg: #1a1a2e;
+      --border-light: #4e4e7a;
+      --border-dark: #090910;
+      --accent: #00ff66;
+      --accent-glow: rgba(0, 255, 102, 0.35);
+      --error-color: #ff2a6d;
+      --text-main: #e0e0e0;
+      --font-mono: 'Courier New', Courier, monospace;
     }
-  </script>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle CRT Scanline Effect */
+    body::before {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      z-index: 10;
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    /* Retro Window Container */
+    .window {
+      background-color: var(--win-bg);
+      border-top: 3px solid var(--border-light);
+      border-left: 3px solid var(--border-light);
+      border-right: 3px solid var(--border-dark);
+      border-bottom: 3px solid var(--border-dark);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+      z-index: 2;
+    }
+
+    /* Title Bar */
+    .title-bar {
+      background: linear-gradient(90deg, #1f1f3a, #3a1c5a);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-dark);
+    }
+
+    .title-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 4px;
+    }
+
+    .control-btn {
+      width: 18px;
+      height: 18px;
+      background: #2b2b44;
+      border-top: 2px solid var(--border-light);
+      border-left: 2px solid var(--border-light);
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      user-select: none;
+    }
+
+    /* Main Content Area */
+    .content {
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .mascot-wrapper {
+      margin: 0 auto 16px;
+      width: 84px;
+      height: 84px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .error-code {
+      font-size: 3.5rem;
+      font-weight: bold;
+      color: var(--error-color);
+      text-shadow: 0 0 12px rgba(255, 42, 109, 0.6);
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--accent-glow);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #b8b8d0;
+      margin-bottom: 20px;
+    }
+
+    /* Redirect Status Box */
+    .redirect-box {
+      background-color: #10101c;
+      border: 1px dashed var(--border-light);
+      padding: 12px;
+      margin-bottom: 22px;
+      font-size: 0.85rem;
+    }
+
+    .countdown-num {
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 1.05rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: #1e1e2f;
+      margin-top: 10px;
+      border: 1px solid var(--border-dark);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transition: width 1s linear;
+    }
+
+    /* Action Button */
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #252540;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-top: 2px solid var(--border-light);
+      border-left: 2px solid var(--border-light);
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      transition: all 0.15s ease;
+    }
+
+    .btn-home:hover {
+      background-color: #303054;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .btn-home:active {
+      border-top: 2px solid var(--border-dark);
+      border-left: 2px solid var(--border-dark);
+      border-right: 2px solid var(--border-light);
+      border-bottom: 2px solid var(--border-light);
+    }
+  </style>
 </head>
-<body></body>
+<body>
+
+  <div class="window">
+    <!-- Retro Window Header -->
+    <div class="title-bar">
+      <div class="title-text">
+        <!-- SVG Terminal/Warning Icon -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2a6d" stroke-width="2.5" stroke-linecap="square">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>SYSTEM_ERROR // CHATGLOBAL</span>
+      </div>
+      <div class="window-controls">
+        <div class="control-btn">_</div>
+        <div class="control-btn">□</div>
+        <div class="control-btn">×</div>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="content">
+      <!-- Custom SVG Pixel-Style Confused Duck Mascot -->
+      <div class="mascot-wrapper">
+        <svg viewBox="0 0 64 64" width="84" height="84" xmlns="http://w3.org">
+          <!-- Question Mark above duck -->
+          <path d="M46 8 h8 v4 h4 v6 h-4 v4 h-4 v4 h-4 v-6 h4 v-4 h4 v-4 h-8 z M46 28 h4 v4 h-4 z" fill="#ff2a6d"/>
+          <!-- Duck Head & Body -->
+          <path d="M18 16 h16 v4 h4 v12 h-4 v4 h12 v4 h4 v12 h-4 v4 H14 v-4 h-4 V40 h4 v-4 h4 V20 h4 z" fill="#ffd11a"/>
+          <!-- Duck Shading -->
+          <path d="M14 52 h32 v4 H14 z" fill="#e6b800"/>
+          <!-- Duck Beak -->
+          <path d="M8 26 h10 v6 H8 z" fill="#ff6600"/>
+          <!-- Confused Eye (X) -->
+          <path d="M22 22 h2 v2 h2 v-2 h2 v2 h-2 v2 h2 v2 h-2 v-2 h-2 v2 h-2 v-2 h2 v-2 h-2 z" fill="#0d0d15"/>
+          <!-- Wing -->
+          <path d="M22 40 h14 v6 H22 z" fill="#e6b800"/>
+        </svg>
+      </div>
+
+      <div class="error-code">404</div>
+      <h1>Channel Not Found</h1>
+      <p>The frequency you are trying to reach on <strong>chatglobal.duckdns.org</strong> does not exist or has been purged.</p>
+
+      <!-- Countdown Timer -->
+      <div class="redirect-box">
+        <div>
+          <!-- SVG Radar/Signal Icon -->
+          <svg style="vertical-align: middle; margin-right: 4px;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00ff66" stroke-width="2">
+            <circle cx="12" cy="12" r="2"></circle>
+            <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"></path>
+          </svg>
+          Rerouting to global channel in <span id="timer" class="countdown-num">10</span>s...
+        </div>
+        <div class="progress-track">
+          <div id="progress" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Manual Return Button -->
+      <a href="/" class="btn-home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        RETURN TO LOBBY NOW
+      </a>
+    </div>
+  </div>
+
+  <script>
+    let seconds = 10;
+    const timerEl = document.getElementById('timer');
+    const progressEl = document.getElementById('progress');
+
+    const countdown = setInterval(() => {
+      seconds--;
+      if (seconds >= 0) {
+        timerEl.textContent = seconds;
+        progressEl.style.width = (seconds * 10) + '%';
+      }
+      if (seconds <= 0) {
+        clearInterval(countdown);
+        window.location.href = '/';
+      }
+    }, 1000);
+  </script>
+
+</body>
 </html>
