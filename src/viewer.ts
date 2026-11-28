@@ -262,11 +262,11 @@ export async function openProfileModal(
     frameBtn.type = 'button';
     frameBtn.className = 'retro-btn small';
     const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === getAvatarFrame(target.username));
-    frameBtn.textContent = `🖼️ FRAME: ${currentFrameObj?.label || 'Default'}`;
+    frameBtn.textContent = `FRAME: ${currentFrameObj?.label || 'Default'}`;
     frameBtn.onclick = () => {
       const nextId = cycleAvatarFrame(target.username);
       const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
-      frameBtn.textContent = `🖼️ FRAME: ${nextObj?.label || 'Default'}`;
+      frameBtn.textContent = `FRAME: ${nextObj?.label || 'Default'}`;
       applyAvatarFrameClass(bigAva, nextId);
       document
         .querySelectorAll<HTMLElement>(`.letter-avatar[data-user="${target.username.toLowerCase()}"]`)
