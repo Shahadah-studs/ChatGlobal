@@ -20,18 +20,13 @@ let animId: number | null = null;
 let isPlaying = false;
 
 export function initMiniGame() {
-  const userBarActions = document.querySelector('.user-bar > div');
-  if (!userBarActions || document.getElementById('open-game-btn')) return;
-
-  const playBtn = document.createElement('button');
-  playBtn.type = 'button';
-  playBtn.id = 'open-game-btn';
-  playBtn.className = 'retro-btn small';
-  playBtn.textContent = '🦆 PLAY';
-  playBtn.title = 'Play Duck Globe Catch';
-  playBtn.onclick = openGameModal;
-  userBarActions.prepend(playBtn);
+  const playBtn = document.getElementById('open-game-btn');
+  if (playBtn) {
+    playBtn.onclick = openGameModal;
+  }
 }
+
+
 
 function openGameModal() {
   if (!overlay) {
