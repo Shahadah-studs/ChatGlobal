@@ -93,7 +93,7 @@ export async function openProfileModal(
     supabase.from('messages').select('*', { count: 'exact', head: true }).ilike('username', targetUsername),
   ]);
 
-  const target = profileRes.data as Profile | null;
+  const target = profileRes.data as (Profile & { avatar_frame?: string; avatar_color?: string }) | null;
   const msgCount = countRes.count ?? 0;
 
   if (!target) {
@@ -115,6 +115,9 @@ export async function openProfileModal(
   topRow.className = 'modal-profile-top';
 
   const bigAva = createLetterAvatar(target.username, 'lg');
+  if (target.avatar_color) bigAva.style.background = target.avatar_color;
+  if (target.avatar_frame) applyAvatarFrameClass(bigAva, target.avatar_frame);
+
   const infoCol = document.createElement('div');
 
   const nameHeading = document.createElement('h3');
@@ -243,7 +246,7 @@ export async function openProfileModal(
       actionRow.appendChild(editBtn);
     }
 
-        const rerollBtn = document.createElement('button');
+    const rerollBtn = document.createElement('button');
     rerollBtn.type = 'button';
     rerollBtn.className = 'retro-btn small';
     rerollBtn.textContent = '🎲 RANDOMIZE AVATAR COLOR';
@@ -256,30 +259,14 @@ export async function openProfileModal(
     const frameBtn = document.createElement('button');
     frameBtn.type = 'button';
     frameBtn.className = 'retro-btn small';
-    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === getAvatarFrame(target.username));
-    frameBtn.textContent = `FRAME: ${currentFrameObj?.label || 'Default'}`;
+    const currentFrameId = target.avatar_frame || getAvatarFrame(target.username);
+    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === currentFrameId);
+    frameBtn.textContent = `🖼️ FRAME: ${currentFrameObj?.label || 'Default'}`;
     frameBtn.onclick = async () => {
       const nextId = await cycleAvatarFrame(target.id, target.username);
       const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
-      frameBtn.textContent = `FRAME: ${nextObj?.label || 'Default'}`;
+      frameBtn.textContent = `🖼️ FRAME: ${nextObj?.label || 'Default'}`;
       applyAvatarFrameClass(bigAva, nextId);
-    };
-    actionRow.appendChild(frameBtn);
-
-
-    const frameBtn = document.createElement('button');
-    frameBtn.type = 'button';
-    frameBtn.className = 'retro-btn small';
-    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === getAvatarFrame(target.username));
-    frameBtn.textContent = `FRAME: ${currentFrameObj?.label || 'Default'}`;
-    frameBtn.onclick = () => {
-      const nextId = cycleAvatarFrame(target.username);
-      const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
-      frameBtn.textContent = `FRAME: ${nextObj?.label || 'Default'}`;
-      applyAvatarFrameClass(bigAva, nextId);
-      document
-        .querySelectorAll<HTMLElement>(`.letter-avatar[data-user="${target.username.toLowerCase()}"]`)
-        .forEach((el) => applyAvatarFrameClass(el, nextId));
     };
     actionRow.appendChild(frameBtn);
   }
@@ -299,8 +286,8 @@ export async function openProfileModal(
 
     const banBtn = document.createElement('button');
     banBtn.className = 'retro-btn small danger';
+    banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
 
-banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
 banBtn.onclick = async () => {
 await supabase
 .from('profiles')
