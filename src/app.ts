@@ -1,6 +1,6 @@
 import { supabase, OWNER_USERNAME, Profile } from './supabase';
 import { setChatProfile, loadMessages, initChatHandlers } from './chat';
-import { openProfileModal } from './ViewAva';
+import { openProfileModal, checkUrlForProfile } from './viewer';
 
 // DOM Elements
 const themeSelect = document.getElementById('theme-select') as HTMLSelectElement;
@@ -236,6 +236,8 @@ export async function loadUserProfile(userId: string) {
       toggleAdminPanelBtn.classList.add('hidden');
       adminDrawer.classList.add('hidden');
     }
+
+    checkUrlForProfile(currentProfile);
   }
 }
 
@@ -244,6 +246,7 @@ export function initApp() {
   setupAuthHandlers();
   setupOwnerAdminHandlers();
   initChatHandlers(loadUserProfile);
+  checkUrlForProfile(currentProfile);
 
   currentUserDisplay.style.cursor = 'pointer';
   currentUserDisplay.title = 'Click to view your profile & customize avatar';
@@ -262,7 +265,7 @@ export function initApp() {
         user.user_metadata?.username ||
         user.user_metadata?.user_name ||
         user.user_metadata?.full_name ||
-        user.email?.split('@') ||
+        user.email?.split('@')[0] ||
         'User';
       currentUserDisplay.textContent = fallbackName;
 
