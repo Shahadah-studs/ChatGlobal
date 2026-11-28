@@ -16,6 +16,7 @@ import {
   handleMentionAutocomplete,
   autoTrimOldMessages,
 } from './chat2';
+import { preloadAllAvatarStyles, syncProfileAppearance } from './avatar';
 
 const BASE_TITLE = document.title;
 const INITIAL_FETCH_LIMIT = 5;
