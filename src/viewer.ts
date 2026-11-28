@@ -9,7 +9,6 @@ import {
   getAvatarFrame,
 } from './avatar';
 
-
 let modalOverlay: HTMLElement | null = null;
 let latestViewerProfile: Profile | null = null;
 
@@ -258,6 +257,22 @@ export async function openProfileModal(
         });
     };
     actionRow.appendChild(rerollBtn);
+
+    const frameBtn = document.createElement('button');
+    frameBtn.type = 'button';
+    frameBtn.className = 'retro-btn small';
+    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === getAvatarFrame(target.username));
+    frameBtn.textContent = `🖼️ FRAME: ${currentFrameObj?.label || 'Default'}`;
+    frameBtn.onclick = () => {
+      const nextId = cycleAvatarFrame(target.username);
+      const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
+      frameBtn.textContent = `🖼️ FRAME: ${nextObj?.label || 'Default'}`;
+      applyAvatarFrameClass(bigAva, nextId);
+      document
+        .querySelectorAll<HTMLElement>(`.letter-avatar[data-user="${target.username.toLowerCase()}"]`)
+        .forEach((el) => applyAvatarFrameClass(el, nextId));
+    };
+    actionRow.appendChild(frameBtn);
   }
 
   if (isViewerOwner && !isTargetOwner) {
@@ -275,17 +290,16 @@ export async function openProfileModal(
 
     const banBtn = document.createElement('button');
     banBtn.className = 'retro-btn small danger';
-    banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
-    banBtn.onclick = async () => {
-      await supabase
-        .from('profiles')
-        .update({ is_banned: !target.is_banned })
-        .eq('id', target.id);
-      openProfileModal(target.username, viewerProfile, false);
-    };
 
-    actionRow.append(kickBtn, banBtn);
-  }
-
-  body.appendChild(actionRow);
+banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
+banBtn.onclick = async () => {
+await supabase
+.from('profiles')
+.update({ is_banned: !target.is_banned })
+.eq('id', target.id);
+openProfileModal(target.username, viewerProfile, false);
+};
+actionRow.append(kickBtn, banBtn);
+}
+body.appendChild(actionRow);
 }
