@@ -243,20 +243,29 @@ export async function openProfileModal(
       actionRow.appendChild(editBtn);
     }
 
-    const rerollBtn = document.createElement('button');
+        const rerollBtn = document.createElement('button');
     rerollBtn.type = 'button';
     rerollBtn.className = 'retro-btn small';
     rerollBtn.textContent = '🎲 RANDOMIZE AVATAR COLOR';
-    rerollBtn.onclick = () => {
-      const nextGrad = randomizeAvatarGradient(target.username);
+    rerollBtn.onclick = async () => {
+      const nextGrad = await randomizeAvatarGradient(target.id, target.username);
       bigAva.style.background = nextGrad;
-      document
-        .querySelectorAll<HTMLElement>(`.letter-avatar[data-user="${target.username.toLowerCase()}"]`)
-        .forEach((el) => {
-          el.style.background = nextGrad;
-        });
     };
     actionRow.appendChild(rerollBtn);
+
+    const frameBtn = document.createElement('button');
+    frameBtn.type = 'button';
+    frameBtn.className = 'retro-btn small';
+    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === getAvatarFrame(target.username));
+    frameBtn.textContent = `FRAME: ${currentFrameObj?.label || 'Default'}`;
+    frameBtn.onclick = async () => {
+      const nextId = await cycleAvatarFrame(target.id, target.username);
+      const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
+      frameBtn.textContent = `FRAME: ${nextObj?.label || 'Default'}`;
+      applyAvatarFrameClass(bigAva, nextId);
+    };
+    actionRow.appendChild(frameBtn);
+
 
     const frameBtn = document.createElement('button');
     frameBtn.type = 'button';
