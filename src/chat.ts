@@ -117,6 +117,8 @@ export function renderMessage(msg: ChatMessage, isLiveIncoming = true, prepend =
 }
 
 export async function loadMessages() {
+  await preloadAllAvatarStyles();
+
   const { data } = await supabase
     .from('messages')
     .select('*')
@@ -288,7 +290,8 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
   supabase
     .channel('public:profiles')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
-      const updated = payload.new as Profile;
+      const updated = payload.new as Profile & { avatar_frame?: string; avatar_color?: string };
+      syncProfileAppearance(updated.username, updated.avatar_frame, updated.avatar_color);
       if (activeProfile && updated.id === activeProfile.id) {
         onProfileUpdate(activeProfile.id);
       }
