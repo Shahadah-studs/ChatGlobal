@@ -1,5 +1,5 @@
 import { OWNER_USERNAME, Profile, ChatMessage } from './supabase';
-import { createLetterAvatar, openProfileModal } from './ViewAva';
+import { createLetterAvatar, openProfileModal } from './viewer';
 import { censorMessage } from './swearfilter';
 import { REACTION_EMOJIS } from './chatSocial';
 
