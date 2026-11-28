@@ -1,68 +1,157 @@
-# ChatGlobal
+<p align="center">
+  <img src="public/Logo.svg" alt="ChatGlobal logo" width="112">
+</p>
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-ChatGlobal-2563eb?style=for-the-badge)](https://shahadah-studs.github.io/ChatGlobal/) [![Deploy ChatGlobal to GitHub Pages](https://github.com/Shahadah-studs/ChatGlobal/actions/workflows/deploy.yml/badge.svg)](https://github.com/Shahadah-studs/ChatGlobal/actions/workflows/deploy.yml)
+<h1 align="center">ChatGlobal</h1>
 
-ChatGlobal is a real-time global chat application with a retro desktop interface. It uses Supabase for authentication, profiles, message storage, presence, and live updates, with a TypeScript and Vite frontend.
+<p align="center">
+  <strong>A real-time global chat room styled like a retro desktop application.</strong>
+</p>
 
-## Live Demo
+<p align="center">
+  <a href="https://chatglobal.duckdns.org/"><img alt="Live Demo" src="https://img.shields.io/badge/Live_Demo-chatglobal.duckdns.org-2563eb?style=for-the-badge"></a>
+  <a href="https://shahadah-studs.github.io/ChatGlobal/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-Shahadah--studs-24292f?style=for-the-badge&logo=github&logoColor=white"></a>
+  <a href="https://github.com/Shahadah-studs/ChatGlobal/actions"><img alt="GitHub Actions" src="https://github.com/Shahadah-studs/ChatGlobal/actions/workflows/static.yml/badge.svg"></a>
+</p>
 
-Visit the deployed application: https://shahadah-studs.github.io/ChatGlobal/
+---
+
+## Overview
+
+ChatGlobal is a browser-based community chat application built with TypeScript, HTML, and CSS. It combines a nostalgic desktop-style interface with Supabase authentication, PostgreSQL-backed messages, live presence, broadcast events, and profile management.
+
+Users can register or sign in, join the global conversation, mention other users, reply to messages, react with emoji, view profiles, customize their own avatar color, and follow the current online activity. The repository owner receives an in-app administration panel for moderation.
+
+The application is deployed as a static Vite site and can be hosted on GitHub Pages or another static web host.
+
+## Live Deployment
+
+- Primary custom-domain deployment: [https://chatglobal.duckdns.org/](https://chatglobal.duckdns.org/)
+- GitHub Pages deployment: [https://shahadah-studs.github.io/ChatGlobal/](https://shahadah-studs.github.io/ChatGlobal/)
+
+The repository includes both a `CNAME` file and a relative Vite base configuration. Confirm the final public URL before configuring authentication redirects.
 
 ## Features
 
-- Email/password authentication and account registration
-- GitHub OAuth sign-in
-- Real-time message delivery through Supabase Postgres changes
-- Live online-user presence
-- Typing indicators
-- Message replies with quoted context
-- `@username` mentions with autocomplete
-- Emoji picker and message reactions
-- Clickable user avatars and detailed profile popups
-- Editable usernames and randomized avatar colors
-- Automatic document-title unread notifications
-- Message and duplicate-message protection
+### Account Access
+
+- Email and password registration
+- Email and password login
+- GitHub OAuth
+- Discord OAuth
+- Supabase-managed sessions
+- Automatic profile loading after authentication
+- Logout handling
+
+### Real-Time Chat
+
+- Live message insertion through Supabase Postgres changes
+- Live message deletion
+- Initial message loading
+- Paginated loading of older messages
+- Duplicate-message suppression
+- 350-character outgoing message limit
+- 500-character input limit in the interface
 - Five-second send cooldown for regular users
-- Built-in profanity filtering and obfuscation
-- Owner-only administration tools
-- Ban and kick controls
-- Automatic message trimming for the owner
-- Four switchable retro themes:
-  - Windows 95 Classic
-  - CRT Phosphor
-  - 80s Synthwave
-  - Pocket DMG
+- Owner messages are not rate-limited by the send cooldown
+- Automatic document-title unread counter while the tab is hidden
+- Automatic scroll after new messages
 
-## Tech Stack
+### Social Interaction
 
-- **TypeScript** — application logic
-- **HTML** — interface structure
-- **CSS** — retro themes and responsive layout
-- **Vite** — development server and production bundler
-- **Supabase** — authentication, database, realtime, and presence
-- **GitHub Pages** — static deployment
+- `@username` mention autocomplete
+- Clickable mentions and usernames
+- Quoted replies with reply context
+- Emoji insertion drawer
+- Four emoji reaction choices: 🔥, 😂, ❤️, and 👑
+- Typing indicators
+- Live online-user presence
+- Shareable profile URLs
+- Profile message counts and joined status
+- Chatter rank badges based on message activity
+- Deterministic letter avatars
+- Locally saved randomized avatar colors
+
+### Chat Themes
+
+ChatGlobal ships with four switchable retro themes:
+
+- Windows 95 Classic
+- CRT Phosphor
+- 80s Synthwave
+- Pocket DMG
+
+The selected theme is saved in browser local storage.
+
+### Moderation
+
+The owner username is configured as `shahadah_studios` in `src/supabase.ts`. An owner account can:
+
+- Open the administration panel
+- Purge all messages
+- Refresh the user list
+- Kick users
+- Ban or unban users
+- Delete any message
+- Delete messages from another user's profile view
+- Automatically trim older messages after an owner sends a message
+
+The current owner maintenance logic keeps a rolling batch of stored messages rather than an unlimited history. Client-side moderation must always be backed by Supabase Row Level Security and server-side authorization.
+
+### Message Safety
+
+ChatGlobal applies a built-in client-side profanity filter to outgoing and rendered message text. It normalizes common symbol and number substitutions, repeated letters, and obfuscated forms before censoring blocked words.
+
+The safety filter is a usability feature, not a security boundary. Database policies and server-side validation should perform the authoritative checks.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| TypeScript | Application logic and Supabase integration |
+| HTML | Application structure and chat interface |
+| CSS | Retro themes, layout, and responsive presentation |
+| Vite | Development server and static production bundling |
+| Supabase Auth | Email and OAuth authentication |
+| Supabase Database | Profile and message persistence |
+| Supabase Realtime | Postgres change feeds, presence, and broadcasts |
+| GitHub Pages | Static deployment option |
+
+## Repository Language Composition
+
+- TypeScript: 63.5
+- CSS: 25.1
+- HTML: 11.4
+
+These values describe the current source composition and are not represented as percentages in this README.
 
 ## Project Structure
 
 ```text
 ChatGlobal/
+├── .github/                     # Repository automation and configuration
 ├── public/
-│   └── Logo.svg                 # Application logo
+│   ├── 404.html                 # Static fallback page
+│   ├── Logo.svg                 # ChatGlobal logo
+│   └── mascot.svg               # Duck mascot artwork
 ├── src/
-│   ├── app.ts                   # Authentication and owner administration
-│   ├── chat.ts                  # Chat state, sending, realtime, and presence
-│   ├── chatSocial.ts            # Typing, mentions, presence, and reactions
-│   ├── chatUI.ts                # Message rendering and reply UI
-│   ├── supabase.ts              # Supabase client and shared types
-│   ├── swearfilter.ts           # Message profanity filtering
-│   ├── ViewAva.ts               # Avatars and profile modal
-│   ├── style.css                # Themes and interface styles
-│   └── main.ts                  # Application entry point
-├── index.html                   # Main HTML entry
-├── vite.config.ts               # Vite configuration
+│   ├── app.ts                   # Authentication, session handling, owner controls
+│   ├── avatar.ts                # Avatar gradients, letter avatars, rank badges
+│   ├── chat.ts                  # Message state, realtime channels, sending, presence
+│   ├── chat2.ts                 # Cooldowns, replies, mention autocomplete, trimming
+│   ├── chatSocial.ts            # Typing UI, online users, reactions, mentions
+│   ├── chatUI.ts                # Message bubbles, links, replies, delete and reaction UI
+│   ├── main.ts                  # Application entry point
+│   ├── scrollHelper.ts          # Scroll behavior and loading older messages
+│   ├── style.css                # Themes and responsive interface styles
+│   ├── supabase.ts              # Supabase client and shared interfaces
+│   ├── swearfilter.ts           # Profanity normalization and censoring
+│   └── viewer.ts                # Profile modal and profile URL handling
+├── CNAME                        # Custom domain configuration
+├── index.html                   # Main HTML entry and application markup
+├── package.json                 # npm scripts and dependencies
 ├── tsconfig.json                # Strict TypeScript configuration
-├── package.json                 # Scripts and dependencies
-└── CNAME                        # GitHub Pages domain configuration
+└── vite.config.ts               # Relative Vite base configuration
 ```
 
 ## Prerequisites
@@ -70,80 +159,117 @@ ChatGlobal/
 - Node.js 18 or newer
 - npm
 - A Supabase project
+- A configured Supabase authentication setup
 
 ## Local Development
 
-1. Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Shahadah-studs/ChatGlobal.git
 cd ChatGlobal
 ```
 
-2. Install dependencies:
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-3. Create a `.env` file in the project root:
+### 3. Configure environment variables
+
+Create a `.env` file in the repository root:
 
 ```env
-VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-4. Start the development server:
+Use the public anon key only. Never expose a Supabase service-role key in Vite environment variables or browser code.
+
+### 4. Start Vite
 
 ```bash
 npm run dev
 ```
 
-Vite will print the local URL, typically `http://localhost:5173`.
+Vite normally provides a local address such as `http://localhost:5173`.
 
-## Supabase Setup
+## Supabase Configuration
 
-Create the following tables before using the application.
+### Profiles Table
 
-### `profiles`
+Create a `profiles` table compatible with the application interface:
 
-| Column | Type | Purpose |
+| Column | Suggested Type | Purpose |
 |---|---|---|
-| `id` | `uuid` | Authenticated user ID |
-| `username` | `text` | Unique public display name |
-| `is_owner` | `boolean` | Owner-role flag |
-| `is_banned` | `boolean` | Prevents banned users from posting |
+| `id` | `uuid` | Authenticated user ID, matching the Supabase auth user |
+| `username` | `text` | Public display name and unique identifier |
+| `is_owner` | `boolean` | Optional owner-role flag used by the data model |
+| `is_banned` | `boolean` | Prevents a banned profile from sending |
 | `kick_count` | `integer` | Incremented when the owner kicks a user |
-| `created_at` | `timestamp` | Profile creation time |
+| `created_at` | `timestamp with time zone` | Profile creation date |
 
-### `messages`
+A unique constraint on `username` is recommended. Profile username changes are currently validated in the browser and should also be validated or restricted through database constraints and policies.
 
-| Column | Type | Purpose |
+### Messages Table
+
+Create a `messages` table compatible with the application interface:
+
+| Column | Suggested Type | Purpose |
 |---|---|---|
-| `id` | `bigint` | Message ID |
-| `user_id` | `uuid` | Author ID |
+| `id` | `bigint` | Message primary key |
+| `user_id` | `uuid` | ID of the authenticated author |
 | `username` | `text` | Author display name |
-| `content` | `text` | Message content |
-| `created_at` | `timestamp` | Message creation time |
+| `content` | `text` | Message or reply content |
+| `created_at` | `timestamp with time zone` | Message creation timestamp |
 
-Enable Supabase Realtime for both tables and configure Row Level Security policies suitable for your account, moderation, and read/write requirements.
+The application expects descending message IDs or timestamps to support recent and older message loading.
+
+### Realtime
+
+Enable Realtime for:
+
+- `messages`, including insert and delete events
+- `profiles`, including profile updates
+
+Presence and broadcast events require a Realtime channel. The client uses the channel name `public:messages` and tracks the `chatglobal-users` presence key.
 
 ### Authentication Providers
 
 In the Supabase dashboard:
 
 1. Enable Email authentication.
-2. Enable GitHub OAuth.
-3. Add the GitHub OAuth callback URL from Supabase to the GitHub OAuth application.
-4. Configure the application redirect URL as needed for your deployment.
+2. Enable GitHub OAuth if GitHub sign-in is needed.
+3. Enable Discord OAuth if Discord sign-in is needed.
+4. Register the Supabase OAuth callback URL with each provider.
+5. Add the final application URL as an allowed redirect URL.
 
-Because the repository's GitHub sign-in redirect is currently configured to `https://duckdns.org`, review `src/app.ts` and update it to the intended callback or deployed URL before production use.
+The OAuth handlers in `src/app.ts` currently use `https://duckdns.org` as `redirectTo`. Update this value to the actual deployment URL before deploying with GitHub OAuth or Discord OAuth.
 
-## Available Scripts
+## Row Level Security
 
-- `npm run dev` — start the Vite development server
-- `npm run build` — type-check with TypeScript and create a production build
-- `npm run preview` — locally preview the production build
+Supabase Row Level Security is essential for production use. Add policies for:
+
+- Users reading public profiles
+- Users creating their own profile
+- Users updating only their allowed profile fields
+- Authenticated users reading messages
+- Authenticated users inserting their own messages
+- Authors deleting their own messages
+- Owners deleting any message or purging the chat
+- Owners updating ban and kick fields
+- Owners accessing and managing moderation data
+
+Do not rely only on visible owner buttons or browser-side checks. Supabase database policies must enforce the same permissions.
+
+## npm Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Run strict TypeScript checking and create a production build |
+| `npm run preview` | Serve the generated build locally for verification |
 
 ## Production Build
 
@@ -152,58 +278,74 @@ npm run build
 npm run preview
 ```
 
-The generated static site is placed in the `dist` directory.
+The build is written to `dist/`. Vite is configured with `base: './'`, making the generated assets suitable for relative static hosting locations.
 
 ## Deployment
 
-This project is configured for GitHub Pages and uses a relative Vite base path.
+### GitHub Pages
 
-Typical deployment steps:
+The repository is configured as a static Vite application. A typical deployment flow is:
 
 1. Build the project:
 
-```bash
-npm run build
-```
+   ```bash
+   npm run build
+   ```
 
-2. Publish the contents of `dist` to the repository's GitHub Pages branch or workflow.
-3. Keep the `CNAME` file in place if the site should use a custom domain.
+2. Publish the generated `dist/` directory through GitHub Pages.
+3. Keep `CNAME` if the site is intended to use the custom domain.
+4. Confirm the custom domain or Pages URL in Supabase authentication redirects.
 
-The current demo is published at:
+When routing profile paths such as `/users/username`, static hosts may require a fallback strategy. The application also supports profile targets through query parameters and includes `public/404.html` for a static fallback.
 
-https://shahadah-studs.github.io/ChatGlobal/
+### Custom Domain
 
-## Moderation
+The repository currently includes `CNAME`. Verify that the DNS record is owned and managed for the deployment before updating provider configuration.
 
-The owner account is defined as `shahadah_studios` in `src/supabase.ts`. Owner access enables:
+## Configuration Checklist
 
-- Clearing all messages
-- Viewing the user list
-- Kicking users
-- Banning and unbanning users
-- Deleting any message
-- Automatic trimming of stored messages
+Before production use:
 
-Moderation rules should always be reinforced with Supabase Row Level Security. Client-side checks are for interface behavior and should not be the only authorization mechanism.
+- Set `VITE_SUPABASE_URL`.
+- Set `VITE_SUPABASE_ANON_KEY`.
+- Configure the `profiles` table.
+- Configure the `messages` table.
+- Enable Supabase Realtime.
+- Configure email authentication.
+- Configure GitHub and Discord OAuth callbacks if used.
+- Update OAuth redirect URLs from `https://duckdns.org`.
+- Add strict Row Level Security policies.
+- Confirm the owner username and profile mapping.
+- Configure moderation restrictions in database policies.
+- Configure the final custom domain or Pages URL.
 
 ## Security Notes
 
-- Never commit Supabase service-role keys or secrets.
-- The browser should use only the public Supabase anon key.
-- Use strict Row Level Security policies for profile and message operations.
-- Validate usernames and moderation permissions again on the server or through database policies.
-- Update OAuth redirect URLs for the actual deployment domain.
+- Never commit service-role keys or Supabase database passwords.
+- Keep environment values out of source control when they are private.
+- Treat all client-side role checks as interface hints, not authorization.
+- Add database constraints for usernames and moderation fields.
+- Configure OAuth redirect allowlists deliberately.
+- Validate message length and content in database or Edge Function logic.
+- Review profanity filtering behavior before deployment.
+- Rotate keys immediately if a secret is exposed.
 
 ## Contributing
 
 Contributions are welcome.
 
 1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
+2. Create a focused feature branch.
+3. Make the source or documentation change.
 4. Run `npm run build`.
-5. Open a pull request.
+5. Test authentication, realtime, and moderation paths in a development Supabase project.
+6. Open a pull request with a clear description and screenshots for interface changes.
 
 ## License
 
-No license has been specified for this repository. Check with the repository owner before reusing or distributing the code.
+No license is currently specified in this repository. Check with the repository owner before copying, modifying, distributing, or deploying substantial portions of the project.
+
+## Repository
+
+- Repository: [Shahadah-studs/ChatGlobal](https://github.com/Shahadah-studs/ChatGlobal)
+- Owner: [Shahadah-studs](https://github.com/Shahadah-studs)
