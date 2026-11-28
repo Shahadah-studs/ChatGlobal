@@ -1,3 +1,5 @@
+import { supabase } from './supabase';
+
 const AVATAR_PALETTES = [
   'linear-gradient(135deg, #2563eb, #4f46e5)',
   'linear-gradient(135deg, #ec4899, #8b5cf6)',
@@ -17,6 +19,9 @@ export const AVATAR_FRAMES = [
   { id: 'pixel', label: '👾 Retro Double' },
 ];
 
+const liveFrameCache = new Map<string, string>();
+const liveColorCache = new Map<string, string>();
+
 function hashString(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -25,37 +30,56 @@ function hashString(str: string): number {
   return Math.abs(hash);
 }
 
+export function syncProfileAppearance(username: string, frame?: string | null, color?: string | null) {
+  const key = username.toLowerCase();
+  if (frame) liveFrameCache.set(key, frame);
+  if (color) liveColorCache.set(key, color);
+
+  document.querySelectorAll<HTMLElement>(`.letter-avatar[data-user="${key}"]`).forEach((el) => {
+    if (color) el.style.background = color;
+    if (frame) applyAvatarFrameClass(el, frame);
+  });
+}
+
+export async function preloadAllAvatarStyles() {
+  const { data } = await supabase
+    .from('profiles')
+    .select('username, avatar_frame, avatar_color');
+
+  if (!data) return;
+  data.forEach((row: { username: string; avatar_frame?: string; avatar_color?: string }) => {
+    syncProfileAppearance(row.username, row.avatar_frame || 'none', row.avatar_color || null);
+  });
+}
+
 export function getAvatarGradient(username: string): string {
-  const customMap = JSON.parse(localStorage.getItem('chatglobal-avatar-colors') || '{}');
-  if (customMap[username.toLowerCase()]) {
-    return customMap[username.toLowerCase()];
-  }
+  const cached = liveColorCache.get(username.toLowerCase());
+  if (cached) return cached;
   const idx = hashString(username.toLowerCase()) % AVATAR_PALETTES.length;
   return AVATAR_PALETTES[idx];
 }
 
-export function randomizeAvatarGradient(username: string): string {
+export async function randomizeAvatarGradient(userId: string, username: string): Promise<string> {
   const current = getAvatarGradient(username);
   const choices = AVATAR_PALETTES.filter((p) => p !== current);
   const next = choices[Math.floor(Math.random() * choices.length)];
-  const customMap = JSON.parse(localStorage.getItem('chatglobal-avatar-colors') || '{}');
-  customMap[username.toLowerCase()] = next;
-  localStorage.setItem('chatglobal-avatar-colors', JSON.stringify(customMap));
+
+  syncProfileAppearance(username, undefined, next);
+  await supabase.from('profiles').update({ avatar_color: next }).eq('id', userId);
   return next;
 }
 
 export function getAvatarFrame(username: string): string {
-  const frameMap = JSON.parse(localStorage.getItem('chatglobal-avatar-frames') || '{}');
-  return frameMap[username.toLowerCase()] || 'none';
+  return liveFrameCache.get(username.toLowerCase()) || 'none';
 }
 
-export function cycleAvatarFrame(username: string): string {
+export async function cycleAvatarFrame(userId: string, username: string): Promise<string> {
   const current = getAvatarFrame(username);
   const currentIdx = AVATAR_FRAMES.findIndex((f) => f.id === current);
   const next = AVATAR_FRAMES[(currentIdx + 1) % AVATAR_FRAMES.length];
-  const frameMap = JSON.parse(localStorage.getItem('chatglobal-avatar-frames') || '{}');
-  frameMap[username.toLowerCase()] = next.id;
-  localStorage.setItem('chatglobal-avatar-frames', JSON.stringify(frameMap));
+
+  syncProfileAppearance(username, next.id, undefined);
+  await supabase.from('profiles').update({ avatar_frame: next.id }).eq('id', userId);
   return next.id;
 }
 
@@ -69,6 +93,7 @@ export function applyAvatarFrameClass(el: HTMLElement, frameId: string) {
 export function createLetterAvatar(username: string, size: 'sm' | 'lg' = 'sm'): HTMLElement {
   const ava = document.createElement('div');
   ava.className = `letter-avatar ${size === 'lg' ? 'ava-lg' : 'ava-sm'}`;
+  ava.setAttribute('data-user', username.toLowerCase());
   ava.style.background = getAvatarGradient(username);
   ava.textContent = (username.trim().charAt(0) || '?').toUpperCase();
   ava.title = `View ${username}'s profile`;
