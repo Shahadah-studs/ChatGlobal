@@ -1,7 +1,6 @@
 import { OWNER_USERNAME, Profile, ChatMessage } from './supabase';
 import { createLetterAvatar } from './avatar';
 import { openProfileModal } from './viewer';
-
 import { censorMessage } from './swearfilter';
 import { REACTION_EMOJIS } from './chatSocial';
 
@@ -9,6 +8,8 @@ const messagesBox = document.getElementById('messages-box') as HTMLElement;
 const messageInput = document.getElementById('message-input') as HTMLInputElement;
 const replyBanner = document.getElementById('reply-banner') as HTMLElement;
 const replyPreviewText = document.getElementById('reply-preview-text') as HTMLElement;
+
+const IMAGE_EXT_REGEX = /\.(png|jpe?g|gif|webp)(\?.*)?$/i;
 
 export function setReplyBanner(username: string, snippet: string) {
   replyPreviewText.textContent = `Replying to @${username}: "${snippet}"`;
@@ -21,6 +22,40 @@ export function hideReplyBanner() {
   if (replyPreviewText) replyPreviewText.textContent = '';
 }
 
+function appendInlineMarkdown(text: string, container: HTMLElement) {
+  const mdRegex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  let lastIdx = 0;
+  let mdMatch: RegExpExecArray | null;
+
+  while ((mdMatch = mdRegex.exec(text)) !== null) {
+    if (mdMatch.index > lastIdx) {
+      container.appendChild(document.createTextNode(text.slice(lastIdx, mdMatch.index)));
+    }
+
+    const token = mdMatch[0];
+    if (token.startsWith('`') && token.endsWith('`')) {
+      const code = document.createElement('code');
+      code.className = 'chat-inline-code';
+      code.textContent = token.slice(1, -1);
+      container.appendChild(code);
+    } else if (token.startsWith('**') && token.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = token.slice(2, -2);
+      container.appendChild(strong);
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      const em = document.createElement('em');
+      em.textContent = token.slice(1, -1);
+      container.appendChild(em);
+    }
+
+    lastIdx = mdRegex.lastIndex;
+  }
+
+  if (lastIdx < text.length) {
+    container.appendChild(document.createTextNode(text.slice(lastIdx)));
+  }
+}
+
 function formatMessageContent(
   rawText: string,
   container: HTMLElement,
@@ -28,6 +63,7 @@ function formatMessageContent(
 ): boolean {
   let mentionsCurrentUser = false;
   let bodyText = rawText;
+  const imageUrls: string[] = [];
 
   const quoteMatch = rawText.match(/^↩\s*@([a-zA-Z0-9_]+):\s*"([^"]*)"\s*\|\s*(.*)$/);
   if (quoteMatch) {
@@ -50,7 +86,7 @@ function formatMessageContent(
 
   while ((match = tokenRegex.exec(bodyText)) !== null) {
     if (match.index > lastIndex) {
-      container.appendChild(document.createTextNode(bodyText.slice(lastIndex, match.index)));
+      appendInlineMarkdown(bodyText.slice(lastIndex, match.index), container);
     }
 
     const token = match[0];
@@ -62,6 +98,10 @@ function formatMessageContent(
       link.className = 'chat-link';
       link.textContent = token;
       container.appendChild(link);
+
+      if (IMAGE_EXT_REGEX.test(token)) {
+        imageUrls.push(token);
+      }
     } else if (token.startsWith('@')) {
       const mentionedName = token.slice(1);
       const mentionSpan = document.createElement('span');
@@ -81,8 +121,25 @@ function formatMessageContent(
   }
 
   if (lastIndex < bodyText.length) {
-    container.appendChild(document.createTextNode(bodyText.slice(lastIndex)));
+    appendInlineMarkdown(bodyText.slice(lastIndex), container);
   }
+
+  // #6 Auto-Image & GIF Preview Cards
+  imageUrls.slice(0, 2).forEach((url) => {
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'chat-img-preview-wrap';
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Shared media preview';
+    img.loading = 'lazy';
+    img.className = 'chat-img-preview';
+    img.onclick = () => window.open(url, '_blank', 'noopener,noreferrer');
+    img.onerror = () => imgWrap.remove();
+
+    imgWrap.appendChild(img);
+    container.appendChild(imgWrap);
+  });
 
   return mentionsCurrentUser;
 }
