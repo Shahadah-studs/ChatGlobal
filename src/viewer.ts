@@ -1,5 +1,14 @@
 import { supabase, OWNER_USERNAME, Profile } from './supabase';
-import { createLetterAvatar, randomizeAvatarGradient, getUserRankBadge } from './avatar';
+import {
+  createLetterAvatar,
+  randomizeAvatarGradient,
+  getUserRankBadge,
+  cycleAvatarFrame,
+  applyAvatarFrameClass,
+  AVATAR_FRAMES,
+  getAvatarFrame,
+} from './avatar';
+
 
 let modalOverlay: HTMLElement | null = null;
 let latestViewerProfile: Profile | null = null;
