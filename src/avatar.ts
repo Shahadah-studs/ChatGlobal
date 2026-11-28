@@ -9,6 +9,14 @@ const AVATAR_PALETTES = [
   'linear-gradient(135deg, #a855f7, #6366f1)',
 ];
 
+export const AVATAR_FRAMES = [
+  { id: 'none', label: 'Default' },
+  { id: 'gold', label: '👑 Royal Gold' },
+  { id: 'neon', label: '⚡ Cyber Neon' },
+  { id: 'emerald', label: '🟢 Matrix Glow' },
+  { id: 'pixel', label: '👾 Retro Double' },
+];
+
 function hashString(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -36,12 +44,35 @@ export function randomizeAvatarGradient(username: string): string {
   return next;
 }
 
+export function getAvatarFrame(username: string): string {
+  const frameMap = JSON.parse(localStorage.getItem('chatglobal-avatar-frames') || '{}');
+  return frameMap[username.toLowerCase()] || 'none';
+}
+
+export function cycleAvatarFrame(username: string): string {
+  const current = getAvatarFrame(username);
+  const currentIdx = AVATAR_FRAMES.findIndex((f) => f.id === current);
+  const next = AVATAR_FRAMES[(currentIdx + 1) % AVATAR_FRAMES.length];
+  const frameMap = JSON.parse(localStorage.getItem('chatglobal-avatar-frames') || '{}');
+  frameMap[username.toLowerCase()] = next.id;
+  localStorage.setItem('chatglobal-avatar-frames', JSON.stringify(frameMap));
+  return next.id;
+}
+
+export function applyAvatarFrameClass(el: HTMLElement, frameId: string) {
+  AVATAR_FRAMES.forEach((f) => el.classList.remove(`frame-${f.id}`));
+  if (frameId && frameId !== 'none') {
+    el.classList.add(`frame-${frameId}`);
+  }
+}
+
 export function createLetterAvatar(username: string, size: 'sm' | 'lg' = 'sm'): HTMLElement {
   const ava = document.createElement('div');
   ava.className = `letter-avatar ${size === 'lg' ? 'ava-lg' : 'ava-sm'}`;
   ava.style.background = getAvatarGradient(username);
   ava.textContent = (username.trim().charAt(0) || '?').toUpperCase();
   ava.title = `View ${username}'s profile`;
+  applyAvatarFrameClass(ava, getAvatarFrame(username));
   return ava;
 }
 
