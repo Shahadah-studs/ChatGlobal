@@ -1,5 +1,5 @@
 import { OWNER_USERNAME, Profile } from './supabase';
-import { openProfileModal } from './ViewAva';
+import { openProfileModal } from './viewer';
 
 export const REACTION_EMOJIS = ['🔥', '😂', '❤️', '👑'];
 
