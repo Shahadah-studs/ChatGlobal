@@ -1,62 +1,8 @@
 import { supabase, OWNER_USERNAME, Profile } from './supabase';
-
-const AVATAR_PALETTES = [
-  'linear-gradient(135deg, #2563eb, #4f46e5)',
-  'linear-gradient(135deg, #ec4899, #8b5cf6)',
-  'linear-gradient(135deg, #10b981, #059669)',
-  'linear-gradient(135deg, #f59e0b, #ea580c)',
-  'linear-gradient(135deg, #06b6d4, #3b82f6)',
-  'linear-gradient(135deg, #e11d48, #db2777)',
-  'linear-gradient(135deg, #84cc16, #16a34a)',
-  'linear-gradient(135deg, #a855f7, #6366f1)',
-];
-
-function hashString(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash);
-}
-
-export function getAvatarGradient(username: string): string {
-  const customMap = JSON.parse(localStorage.getItem('chatglobal-avatar-colors') || '{}');
-  if (customMap[username.toLowerCase()]) {
-    return customMap[username.toLowerCase()];
-  }
-  const idx = hashString(username.toLowerCase()) % AVATAR_PALETTES.length;
-  return AVATAR_PALETTES[idx];
-}
-
-export function randomizeAvatarGradient(username: string): string {
-  const current = getAvatarGradient(username);
-  const choices = AVATAR_PALETTES.filter((p) => p !== current);
-  const next = choices[Math.floor(Math.random() * choices.length)];
-  const customMap = JSON.parse(localStorage.getItem('chatglobal-avatar-colors') || '{}');
-  customMap[username.toLowerCase()] = next;
-  localStorage.setItem('chatglobal-avatar-colors', JSON.stringify(customMap));
-  return next;
-}
-
-export function createLetterAvatar(username: string, size: 'sm' | 'lg' = 'sm'): HTMLElement {
-  const ava = document.createElement('div');
-  ava.className = `letter-avatar ${size === 'lg' ? 'ava-lg' : 'ava-sm'}`;
-  ava.style.background = getAvatarGradient(username);
-  ava.textContent = (username.trim().charAt(0) || '?').toUpperCase();
-  ava.title = `View ${username}'s profile`;
-  return ava;
-}
-
-function getUserRankBadge(msgCount: number, isOwner: boolean): { title: string; color: string } {
-  if (isOwner) return { title: '👑 Platform Owner', color: '#f59e0b' };
-  if (msgCount >= 100) return { title: '🔥 Chat Legend', color: '#ec4899' };
-  if (msgCount >= 50) return { title: '⚡ Veteran', color: '#8b5cf6' };
-  if (msgCount >= 20) return { title: '💬 Regular', color: '#10b981' };
-  if (msgCount >= 5) return { title: '✨ Chatter', color: '#3b82f6' };
-  return { title: '🌱 Newcomer', color: '#6b7280' };
-}
+import { createLetterAvatar, randomizeAvatarGradient, getUserRankBadge } from './avatar';
 
 let modalOverlay: HTMLElement | null = null;
+let latestViewerProfile: Profile | null = null;
 
 function ensureModal(): HTMLElement {
   if (modalOverlay) return modalOverlay;
@@ -76,22 +22,63 @@ function ensureModal(): HTMLElement {
   document.body.appendChild(modalOverlay);
 
   modalOverlay.addEventListener('click', (e) => {
-    if (e.target === modalOverlay) closeProfileModal();
+    if (e.target === modalOverlay) closeProfileModal(true);
   });
 
-  document.getElementById('close-profile-modal')?.addEventListener('click', closeProfileModal);
+  document
+    .getElementById('close-profile-modal')
+    ?.addEventListener('click', () => closeProfileModal(true));
+
+  window.addEventListener('popstate', () => {
+    const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
+    if (pathMatch) {
+      openProfileModal(decodeURIComponent(pathMatch[1]), latestViewerProfile, false);
+    } else {
+      closeProfileModal(false);
+    }
+  });
+
   return modalOverlay;
 }
 
-export function closeProfileModal() {
+export function closeProfileModal(updateUrl = true) {
   modalOverlay?.classList.add('hidden');
+  if (updateUrl && window.location.pathname.startsWith('/users/')) {
+    window.history.pushState({}, '', '/');
+  }
 }
 
-export async function openProfileModal(targetUsername: string, viewerProfile: Profile | null) {
+export function checkUrlForProfile(viewerProfile: Profile | null) {
+  latestViewerProfile = viewerProfile;
+  const params = new URLSearchParams(window.location.search);
+  const queryUser = params.get('u');
+  const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
+
+  const targetUser = queryUser || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
+  if (targetUser) {
+    const cleanUrl = `/users/${encodeURIComponent(targetUser)}`;
+    window.history.replaceState({ profile: targetUser }, '', cleanUrl);
+    openProfileModal(targetUser, viewerProfile, false);
+  }
+}
+
+export async function openProfileModal(
+  targetUsername: string,
+  viewerProfile: Profile | null,
+  updateUrl = true
+) {
+  latestViewerProfile = viewerProfile;
   const overlay = ensureModal();
   const body = document.getElementById('profile-modal-body') as HTMLElement;
   body.innerHTML = `<p class="subtitle">Loading ${targetUsername}'s profile...</p>`;
   overlay.classList.remove('hidden');
+
+  if (updateUrl) {
+    const profilePath = `/users/${encodeURIComponent(targetUsername)}`;
+    if (window.location.pathname !== profilePath) {
+      window.history.pushState({ profile: targetUsername }, '', profilePath);
+    }
+  }
 
   const [profileRes, countRes] = await Promise.all([
     supabase.from('profiles').select('*').ilike('username', targetUsername).single(),
@@ -102,7 +89,7 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
   const msgCount = countRes.count ?? 0;
 
   if (!target) {
-    body.innerHTML = `<p class="status-msg">Profile not found.</p>`;
+    body.innerHTML = `<p class="status-msg">User "${targetUsername}" not found.</p>`;
     return;
   }
 
@@ -209,7 +196,7 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
     if (topDisplay) topDisplay.textContent = cleanName;
     if (viewerProfile) viewerProfile.username = cleanName;
 
-    openProfileModal(cleanName, viewerProfile);
+    openProfileModal(cleanName, viewerProfile, true);
   };
 
   const editRow = document.createElement('div');
@@ -220,6 +207,20 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
 
   const actionRow = document.createElement('div');
   actionRow.className = 'modal-actions';
+
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'retro-btn small';
+  shareBtn.textContent = '🔗 COPY PROFILE LINK';
+  shareBtn.onclick = async () => {
+    const shareUrl = `${window.location.origin}/users/${encodeURIComponent(target.username)}`;
+    await navigator.clipboard.writeText(shareUrl);
+    shareBtn.textContent = '✅ COPIED!';
+    setTimeout(() => {
+      shareBtn.textContent = '🔗 COPY PROFILE LINK';
+    }, 2000);
+  };
+  actionRow.appendChild(shareBtn);
 
   if (isSelf) {
     if (!isTargetOwner) {
@@ -260,7 +261,7 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
         .update({ kick_count: (target.kick_count || 0) + 1 })
         .eq('id', target.id);
       alert(`Kicked ${target.username}!`);
-      closeProfileModal();
+      closeProfileModal(true);
     };
 
     const banBtn = document.createElement('button');
@@ -271,13 +272,11 @@ export async function openProfileModal(targetUsername: string, viewerProfile: Pr
         .from('profiles')
         .update({ is_banned: !target.is_banned })
         .eq('id', target.id);
-      openProfileModal(target.username, viewerProfile);
+      openProfileModal(target.username, viewerProfile, false);
     };
 
     actionRow.append(kickBtn, banBtn);
   }
 
-  if (actionRow.children.length > 0) {
-    body.appendChild(actionRow);
-  }
+  body.appendChild(actionRow);
 }
