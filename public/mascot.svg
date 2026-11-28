@@ -1,59 +1,69 @@
-<svg xmlns="http://w3.org" viewBox="0 0 256 256" width="256" height="256">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0ea5e9" />
-      <stop offset="100%" stop-color="#2563eb" />
-    </linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" shape-rendering="geometricPrecision">
+  <!-- Retro Window / Pixel-friendly Badge Frame -->
+  <rect x="6" y="6" width="116" height="116" rx="18" fill="#0A192F" stroke="#1E88E5" stroke-width="4"/>
+  <rect x="12" y="12" width="104" height="104" rx="13" fill="none" stroke="#00E676" stroke-width="2" stroke-dasharray="6 4"/>
 
-    <linearGradient id="duckGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fde047" />
-      <stop offset="65%" stop-color="#facc15" />
-      <stop offset="100%" stop-color="#eab308" />
-    </linearGradient>
+  <!-- Subtle Grid / CRT Accent Lines -->
+  <line x1="16" y1="32" x2="112" y2="32" stroke="#1E88E5" stroke-width="1" opacity="0.25"/>
+  <line x1="16" y1="64" x2="112" y2="64" stroke="#1E88E5" stroke-width="1" opacity="0.25"/>
+  <line x1="16" y1="96" x2="112" y2="96" stroke="#1E88E5" stroke-width="1" opacity="0.25"/>
 
-    <linearGradient id="beakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb923c" />
-      <stop offset="100%" stop-color="#ea580c" />
-    </linearGradient>
+  <!-- Duck Feet (Vibrant Green) -->
+  <path d="M52 94 L50 106 L39 109 L56 109 L58 94 Z" fill="#00E676" stroke="#0D47A1" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M68 94 L70 106 L59 109 L76 109 L75 94 Z" fill="#00E676" stroke="#0D47A1" stroke-width="2.5" stroke-linejoin="round"/>
 
-    <linearGradient id="globeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#1d4ed8" />
-    </linearGradient>
-  </defs>
+  <!-- Duck Body & Head (Crisp White with Deep Blue Outline) -->
+  <path d="M36 52
+           C36 37, 48 28, 61 28
+           C73 28, 82 36, 82 47
+           C82 54, 77 59, 73 62
+           C83 65, 92 70, 96 63
+           C102 68, 100 81, 91 88
+           C80 96, 52 97, 42 87
+           C33 78, 36 65, 44 59
+           C39 57, 36 55, 36 52 Z"
+        fill="#FFFFFF" stroke="#1E88E5" stroke-width="3.5" stroke-linejoin="round"/>
 
-  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bgGrad)" />
-  <circle cx="128" cy="134" r="92" fill="#ffffff" opacity="0.12" />
+  <!-- Duck Beak (Vibrant Green) -->
+  <path d="M37 46
+           C27 45, 20 48, 20 52
+           C20 56, 28 57, 38 55 Z"
+        fill="#00E676" stroke="#0D47A1" stroke-width="2.5" stroke-linejoin="round"/>
 
-  <path d="M58 175 C54 142, 82 128, 114 134 C144 138, 174 144, 184 166 C192 184, 174 206, 134 208 C88 210, 62 198, 58 175 Z" fill="url(#duckGrad)" />
-  <path d="M174 156 L204 142 L192 168 L206 174 L178 182 Z" fill="#eab308" />
+  <!-- Duck Eye (Blue & White) -->
+  <circle cx="51" cy="43" r="4.5" fill="#0D47A1"/>
+  <circle cx="49.5" cy="41.5" r="1.6" fill="#FFFFFF"/>
 
-  <circle cx="102" cy="96" r="40" fill="url(#duckGrad)" />
-  <path d="M96 58 C92 42, 108 38, 110 54 C116 44, 126 48, 118 60 Z" fill="#facc15" />
+  <!-- Duck Wing (Blue & Green) -->
+  <path d="M53 69
+           C63 66, 76 70, 81 78
+           C73 84, 59 83, 52 76 Z"
+        fill="#1E88E5" stroke="#0D47A1" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M57 73
+           C64 71, 72 73, 75 77
+           C69 80, 61 79, 57 73 Z"
+        fill="#00E676"/>
 
-  <ellipse cx="94" cy="108" rx="8" ry="5" fill="#fb7185" opacity="0.55" />
+  <!-- Globe on the Duck's Tail -->
+  <g transform="translate(94, 48)">
+    <!-- Outer Globe Glow / Ring -->
+    <circle cx="0" cy="0" r="20" fill="#1E88E5" stroke="#FFFFFF" stroke-width="2.5"/>
+    
+    <!-- Continents (Vibrant Green) -->
+    <path d="M-11 -9 C-6 -12, -1 -8, -3 -2 C-5 2, -12 3, -14 -2 Z" fill="#00E676"/>
+    <path d="M4 -12 C11 -10, 15 -3, 12 4 C9 8, 3 5, 4 -1 C5 -6, 1 -9, 4 -12 Z" fill="#00E676"/>
+    <path d="M-7 6 C-1 5, 5 9, 2 14 C-2 17, -9 14, -9 9 Z" fill="#00E676"/>
 
-  <circle cx="88" cy="88" r="7.5" fill="#0f172a" />
-  <circle cx="85.5" cy="85.5" r="2.8" fill="#ffffff" />
+    <!-- Latitude & Longitude Grid Lines (Crisp White) -->
+    <ellipse cx="0" cy="0" rx="9" ry="19" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.85"/>
+    <line x1="-19" y1="0" x2="19" y2="0" stroke="#FFFFFF" stroke-width="1.3" opacity="0.85"/>
+    <path d="M-15 -9 Q0 -5 15 -9" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.75"/>
+    <path d="M-15 9 Q0 5 15 9" fill="none" stroke="#FFFFFF" stroke-width="1.1" opacity="0.75"/>
 
-  <path d="M66 96 C44 96, 40 110, 56 115 C68 118, 78 113, 80 105 C78 99, 72 96, 66 96 Z" fill="url(#beakGrad)" />
-  <path d="M48 107 Q62 112 75 106" fill="none" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round" />
-
-  <g transform="translate(148, 162)">
-    <circle cx="0" cy="0" r="38" fill="url(#globeGrad)" stroke="#ffffff" stroke-width="4" />
-    <path d="M-18 -20 C-10 -24, -2 -16, -6 -8 C-10 -2, -20 -4, -22 -12 Z" fill="#4ade80" />
-    <path d="M8 -18 C20 -16, 26 -4, 18 8 C12 16, 4 10, 6 0 C8 -8, 2 -14, 8 -18 Z" fill="#4ade80" />
-    <path d="M-14 10 C-4 8, 4 18, -4 26 C-12 30, -22 20, -14 10 Z" fill="#4ade80" />
-    <ellipse cx="0" cy="0" rx="18" ry="36" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.55" />
-    <line x1="-36" y1="0" x2="36" y2="0" stroke="#ffffff" stroke-width="2" opacity="0.55" />
+    <!-- Globe Highlight -->
+    <circle cx="-6" cy="-7" r="2.5" fill="#FFFFFF" opacity="0.65"/>
   </g>
 
-  <path d="M108 148 C124 142, 144 150, 142 166 C140 178, 120 180, 108 170 Z" fill="#fde047" stroke="#eab308" stroke-width="2.5" />
-
-  <g transform="translate(184, 66)">
-    <path d="M-26 -18 H26 A10 10 0 0 1 36 -8 V10 A10 10 0 0 1 26 20 H-6 L-18 30 V20 H-26 A10 10 0 0 1 -36 10 V-8 A10 10 0 0 1 -26 -18 Z" fill="#ffffff" />
-    <circle cx="-12" cy="1" r="4" fill="#2563eb" />
-    <circle cx="0" cy="1" r="4" fill="#0ea5e9" />
-    <circle cx="12" cy="1" r="4" fill="#38bdf8" />
-  </g>
+  <!-- Online Status Dot Accent (Matching "[OWNER] 🟢 1 Online") -->
+  <circle cx="104" cy="104" r="5" fill="#00E676" stroke="#FFFFFF" stroke-width="1.5"/>
 </svg>
