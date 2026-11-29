@@ -262,12 +262,13 @@ export async function openProfileModal(
     const currentFrameId = target.avatar_frame || getAvatarFrame(target.username);
     const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === currentFrameId);
     frameBtn.textContent = `🖼️ FRAME: ${currentFrameObj?.label || 'Default'}`;
-    frameBtn.onclick = async () => {
-      const nextId = await cycleAvatarFrame(target.id, target.username);
+        frameBtn.onclick = async () => {
+      const nextId = await cycleAvatarFrame(target.id, target.username, isTargetOwner);
       const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
       frameBtn.textContent = `🖼️ FRAME: ${nextObj?.label || 'Default'}`;
       applyAvatarFrameClass(bigAva, nextId);
     };
+
     actionRow.appendChild(frameBtn);
   }
 
