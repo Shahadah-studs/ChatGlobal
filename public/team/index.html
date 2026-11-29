@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGlobal - Meet the Team</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-win95">
+  <div class="window-container">
+    <!-- Top Title Bar -->
+    <header class="title-bar">
+      <div class="title-bar-left">
+        <img src="./mascot.svg" alt="ChatGlobal Duck Mascot" class="mini-mascot" />
+        <span class="title-text">ChatGlobal - TEAM_DIRECTORY.EXE</span>
+      </div>
+      <div class="title-bar-controls">
+        <a href="./" class="btn-window-close" title="Back to Chat">X</a>
+      </div>
+    </header>
+
+    <!-- Navigation & Theme Switcher Bar -->
+    <nav class="toolbar">
+      <a href="./" class="retro-btn back-btn">← Back to Chat</a>
+
+      <div class="theme-controls">
+        <label for="theme-select">THEME:</label>
+        <select id="theme-select" class="retro-select">
+          <option value="theme-win95" selected>Win95 Classic</option>
+          <option value="theme-crt">CRT Phosphor</option>
+          <option value="theme-synthwave">80s Synthwave</option>
+          <option value="theme-dmg">Pocket DMG</option>
+        </select>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="content-area">
+      <div class="header-banner">
+        <img src="./mascot.svg" alt="ChatGlobal Duck Mascot" class="hero-mascot" />
+        <h1>CHATGLOBAL TEAM</h1>
+        <p class="subtitle">The minds keeping <a href="https://chatglobal.duckdns.org" target="_blank" rel="noopener">chatglobal.duckdns.org</a> online and running.</p>
+      </div>
+
+      <!-- Team Member Card -->
+      <section class="team-grid">
+        <article class="member-card">
+          <div class="card-header">
+            <span class="badge-owner">[OWNER]</span>
+            <span class="status-dot" title="Online">● ONLINE</span>
+          </div>
+
+          <div class="member-profile">
+            <div class="avatar-frame">
+              <img src="./mascot.svg" alt="Shahadah_studios Avatar" />
+            </div>
+            <div class="member-info">
+              <h2 class="member-name">Shahadah_studios</h2>
+              <div class="role-tags">
+                <span class="tag">👑 Owner</span>
+                <span class="tag">🚀 Founder</span>
+                <span class="tag">👾 Creator</span>
+                <span class="tag">⚙️ Runner</span>
+              </div>
+              <p class="member-bio">
+                Founder, creator, and lead operator behind ChatGlobal. Maintaining servers, building retro themes, and keeping the global channel chill for everyone.
+              </p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Return Action -->
+      <div class="footer-actions">
+        <a href="./" class="retro-btn primary-btn">← Return to Global Chat</a>
+      </div>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <span>Connected to: chatglobal.duckdns.org</span>
+      <span>1 Team Member Listed</span>
+    </footer>
+  </div>
+
+  <!-- Theme Switcher Script -->
+  <script>
+    const themeSelect = document.getElementById('theme-select');
+    themeSelect.addEventListener('change', (e) => {
+      document.body.className = e.target.value;
+    });
+  </script>
+</body>
+</html>
