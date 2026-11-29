@@ -1,0 +1,262 @@
+/* Retro Duck + Win95 Theme Variables */
+:root {
+  --bg-desktop: #008080;
+  --win-gray: #c0c0c0;
+  --win-light: #ffffff;
+  --win-dark: #808080;
+  --win-black: #000000;
+  --title-blue: #000080;
+  --duck-yellow: #ffd700;
+  --duck-orange: #ff8c00;
+  --font-retro: "Courier New", Courier, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-desktop);
+  font-family: var(--font-retro);
+  color: var(--win-black);
+  line-height: 1.5;
+  padding: 16px;
+}
+
+/* Retro OS Top Bar */
+.top-bar {
+  background-color: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  padding: 6px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.duck-logo {
+  background-color: var(--title-blue);
+  padding: 2px;
+  border: 1px solid var(--win-black);
+}
+
+.window-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.win-btn {
+  background-color: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  padding: 4px 10px;
+  font-family: var(--font-retro);
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: var(--win-black);
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-btn:active {
+  border-top: 2px solid var(--win-black);
+  border-left: 2px solid var(--win-black);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+.win-btn.icon-only {
+  padding: 4px 6px;
+}
+
+/* Main Grid Layout */
+.layout-container {
+  display: flex;
+  gap: 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+/* Side Navbar */
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background-color: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+  position: sticky;
+  top: 16px;
+}
+
+.sidebar-header {
+  background-color: var(--title-blue);
+  color: var(--duck-yellow);
+  padding: 6px 10px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.side-nav ul {
+  list-style: none;
+  padding: 8px;
+}
+
+.side-nav li {
+  margin-bottom: 4px;
+}
+
+.side-nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  text-decoration: none;
+  color: var(--win-black);
+  font-weight: bold;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+}
+
+.side-nav a:hover,
+.side-nav a:focus {
+  background-color: var(--duck-yellow);
+  border: 1px dashed var(--win-black);
+}
+
+/* Content Window */
+.content-window {
+  flex: 1;
+  background-color: var(--win-gray);
+  border-top: 2px solid var(--win-light);
+  border-left: 2px solid var(--win-light);
+  border-right: 2px solid var(--win-black);
+  border-bottom: 2px solid var(--win-black);
+}
+
+.window-title-bar {
+  background: linear-gradient(90deg, var(--title-blue), #1084d0);
+  color: var(--win-light);
+  padding: 5px 10px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.docs-body {
+  background-color: var(--win-light);
+  margin: 8px;
+  padding: 24px;
+  border-top: 2px solid var(--win-dark);
+  border-left: 2px solid var(--win-dark);
+  border-right: 2px solid var(--win-light);
+  border-bottom: 2px solid var(--win-light);
+}
+
+.doc-section {
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed var(--win-dark);
+  scroll-margin-top: 20px;
+}
+
+.doc-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+h1, h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--title-blue);
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin-bottom: 12px;
+}
+
+ul {
+  margin-left: 22px;
+  margin-bottom: 12px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+/* Retro Duck Callout Box */
+.retro-box {
+  background-color: #fffbe6;
+  border: 2px solid var(--win-black);
+  box-shadow: 4px 4px 0px var(--duck-orange);
+  padding: 12px;
+  margin-top: 12px;
+}
+
+/* Themes Table */
+.retro-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.retro-table th,
+.retro-table td {
+  border: 2px solid var(--win-black);
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.retro-table th {
+  background-color: var(--duck-yellow);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .layout-container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    position: static;
+  }
+}
