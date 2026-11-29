@@ -2,7 +2,7 @@
   <img src="public/Logo.svg" alt="ChatGlobal logo" width="112">
 </p>
 
-<h1 align="center">ChatGlobal</h1>
+<h1 align="center">ChatGlobal </h1>
 
 <p align="center">
   <strong>A real-time global chat room styled like a retro desktop application.</strong>
