@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGlobal - Official Documentation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="brand">
+      <!-- Retro Duck Mascot SVG Icon -->
+      <svg class="duck-logo" viewBox="0 0 32 32" width="28" height="28" fill="none" xmlns="http://w3.org">
+        <rect x="10" y="4" width="10" height="8" fill="#FFD700" stroke="#000" stroke-width="2"/>
+        <rect x="20" y="7" width="6" height="4" fill="#FF8C00" stroke="#000" stroke-width="2"/>
+        <rect x="13" y="6" width="2" height="2" fill="#000"/>
+        <rect x="6" y="12" width="18" height="10" fill="#FFD700" stroke="#000" stroke-width="2"/>
+        <rect x="9" y="14" width="8" height="5" fill="#E6C200" stroke="#000" stroke-width="1.5"/>
+        <rect x="10" y="22" width="3" height="4" fill="#FF8C00" stroke="#000" stroke-width="1.5"/>
+        <rect x="16" y="22" width="3" height="4" fill="#FF8C00" stroke="#000" stroke-width="1.5"/>
+      </svg>
+      <span>ChatGlobal_Docs.exe</span>
+    </div>
+    <div class="window-controls">
+      <a href="https://duckdns.org" class="win-btn">Back to Chat</a>
+      <button class="win-btn icon-only" aria-label="Minimize">
+        <svg viewBox="0 0 12 12" width="10" height="10"><rect x="2" y="9" width="8" height="2" fill="#000"/></svg>
+      </button>
+      <button class="win-btn icon-only" aria-label="Close">
+        <svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 2L10 10M10 2L2 10" stroke="#000" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout-container">
+    <!-- Side Navigation Bar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+          <path d="M1 3H6L8 5H15V13H1V3Z" fill="#FFD700" stroke="#000" stroke-width="1.5"/>
+        </svg>
+        <span>CONTENTS</span>
+      </div>
+      <nav class="side-nav">
+        <ul>
+          <li>
+            <a href="#docs-article">
+              <svg viewBox="0 0 16 16" width="14" height="14"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 6H11M5 9H9" stroke="currentColor" stroke-width="1.5"/></svg>
+              Overview
+            </a>
+          </li>
+          <li>
+            <a href="#docs-auth">
+              <svg viewBox="0 0 16 16" width="14" height="14"><rect x="4" y="7" width="8" height="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 7V5C6 3.89543 6.89543 3 8 3C9.10457 3 10 3.89543 10 5V7" stroke="currentColor" stroke-width="1.5"/></svg>
+              Login & OAuth
+            </a>
+          </li>
+          <li>
+            <a href="#docs-themes">
+              <svg viewBox="0 0 16 16" width="14" height="14"><rect x="2" y="3" width="12" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 14H11M8 12V14" stroke="currentColor" stroke-width="1.5"/></svg>
+              Retro Themes
+            </a>
+          </li>
+          <li>
+            <a href="#docs-chat">
+              <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 3H14V11H6L3 14V11H2V3Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              Global Channel
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Content Window -->
+    <main class="content-window">
+      <div class="window-title-bar">
+        <span>README.TXT - User Documentation</span>
+      </div>
+
+      <article id="docs-article" class="docs-body">
+        
+        <section id="docs-intro" class="doc-section">
+          <h1>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><circle cx="12" cy="12" r="9" stroke="#000" stroke-width="2" fill="#FFD700"/><path d="M12 8V12M12 16H12.01" stroke="#000" stroke-width="2"/></svg>
+            Welcome to ChatGlobal
+          </h1>
+          <p><strong>ChatGlobal</strong> (<a href="https://duckdns.org">chatglobal.duckdns.org</a>) is a real-time global messaging app inspired by classic 80s and 90s desktop operating systems.</p>
+          <div class="retro-box">
+            <strong>Live Status:</strong> Connect to the global channel, chat with active members, and see who is online now.
+          </div>
+        </section>
+
+        <section id="docs-auth" class="doc-section">
+          <h2>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="5" y="11" width="14" height="10" fill="#FFD700" stroke="#000" stroke-width="2"/><path d="M8 11V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V11" stroke="#000" stroke-width="2"/></svg>
+            System Login & Registration
+          </h2>
+          <p>Access the global channel using any of the supported authentication methods:</p>
+          <ul>
+            <li><strong>Standard Credentials:</strong> Sign in with your registered email address and password.</li>
+            <li><strong>Account Signup:</strong> Pick a unique <em>Handle</em> (username) along with your email and password to create a profile.</li>
+            <li><strong>OAuth Providers:</strong> Log in instantly using <strong>Continue with GitHub</strong> or <strong>Continue with Discord</strong>.</li>
+          </ul>
+        </section>
+
+        <section id="docs-themes" class="doc-section">
+          <h2>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="3" y="4" width="18" height="13" fill="#008080" stroke="#000" stroke-width="2"/><path d="M8 20H16M12 17V20" stroke="#000" stroke-width="2"/></svg>
+            Available Retro Themes
+          </h2>
+          <p>Switch your visual interface at any time using the top theme selector bar:</p>
+          <table class="retro-table">
+            <thead>
+              <tr>
+                <th>Theme Name</th>
+                <th>Visual Style</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Win95 Classic</strong></td>
+                <td>Beveled gray windows, navy title bars, and classic 90s desktop styling.</td>
+              </tr>
+              <tr>
+                <td><strong>CRT Phosphor</strong></td>
+                <td>Monochrome glowing green terminal aesthetics inspired by vintage monitors.</td>
+              </tr>
+              <tr>
+                <td><strong>80s Synthwave</strong></td>
+                <td>Vibrant neon magenta, cyan, and retro-futuristic grid colors.</td>
+              </tr>
+              <tr>
+                <td><strong>Pocket DMG</strong></td>
+                <td>Olive-green dot-matrix monochrome palette inspired by handheld gaming.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="docs-chat" class="doc-section">
+          <h2>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M4 5H20V16H9L5 20V16H4V5Z" fill="#FFD700" stroke="#000" stroke-width="2"/></svg>
+            Global Channel & Reactions
+          </h2>
+          <p>Once authenticated, your handle appears in the live <strong>ONLINE NOW</strong> roster.</p>
+          <ul>
+            <li><strong>Global Messaging:</strong> Broadcast messages in real time to all connected users.</li>
+            <li><strong>Quick Reaction Tray:</strong> Use the built-in reaction picker bar to express yourself in chat.</li>
+          </ul>
+        </section>
+
+      </article>
+    </main>
+  </div>
+
+</body>
+</html>
