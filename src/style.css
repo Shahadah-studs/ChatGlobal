@@ -1070,3 +1070,22 @@ body {
   cursor: ew-resize;
   touch-action: none;
 }
+@keyframes ownerAuraSpin {
+  0% {
+    box-shadow: 0 0 10px #f59e0b, 0 0 20px #ec4899;
+    border-color: #fbbf24;
+  }
+  50% {
+    box-shadow: 0 0 14px #38bdf8, 0 0 24px #a855f7;
+    border-color: #38bdf8;
+  }
+  100% {
+    box-shadow: 0 0 10px #f59e0b, 0 0 20px #ec4899;
+    border-color: #fbbf24;
+  }
+}
+
+.frame-owner_divine {
+  border: 3px solid #fbbf24;
+  animation: ownerAuraSpin 2.5s linear infinite;
+}
