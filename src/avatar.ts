@@ -12,11 +12,12 @@ const AVATAR_PALETTES = [
 ];
 
 export const AVATAR_FRAMES = [
-  { id: 'none', label: 'Default' },
-  { id: 'gold', label: '👑 Royal Gold' },
-  { id: 'neon', label: '⚡ Cyber Neon' },
-  { id: 'emerald', label: '🟢 Matrix Glow' },
-  { id: 'pixel', label: '👾 Retro Double' },
+  { id: 'none', label: 'Default', ownerOnly: false },
+  { id: 'gold', label: '👑 Royal Gold', ownerOnly: false },
+  { id: 'neon', label: '⚡ Cyber Neon', ownerOnly: false },
+  { id: 'emerald', label: '🟢 Matrix Glow', ownerOnly: false },
+  { id: 'pixel', label: '👾 Retro Double', ownerOnly: false },
+  { id: 'owner_divine', label: '🌈 OWNER DIVINE', ownerOnly: true },
 ];
 
 const liveFrameCache = new Map<string, string>();
@@ -73,10 +74,15 @@ export function getAvatarFrame(username: string): string {
   return liveFrameCache.get(username.toLowerCase()) || 'none';
 }
 
-export async function cycleAvatarFrame(userId: string, username: string): Promise<string> {
+export async function cycleAvatarFrame(
+  userId: string,
+  username: string,
+  isOwner = false
+): Promise<string> {
+  const allowedFrames = AVATAR_FRAMES.filter((f) => !f.ownerOnly || isOwner);
   const current = getAvatarFrame(username);
-  const currentIdx = AVATAR_FRAMES.findIndex((f) => f.id === current);
-  const next = AVATAR_FRAMES[(currentIdx + 1) % AVATAR_FRAMES.length];
+  const currentIdx = allowedFrames.findIndex((f) => f.id === current);
+  const next = allowedFrames[(currentIdx + 1) % allowedFrames.length];
 
   syncProfileAppearance(username, next.id, undefined);
   await supabase.from('profiles').update({ avatar_frame: next.id }).eq('id', userId);
