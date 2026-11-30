@@ -8,6 +8,7 @@ import {
   AVATAR_FRAMES,
   getAvatarFrame,
 } from './avatar';
+import { isLegiUser, buyLegiRank, cycleLegiAvatarIcon, LEGIRANK_COST } from './economy';
 
 let modalOverlay: HTMLElement | null = null;
 let latestViewerProfile: Profile | null = null;
@@ -40,7 +41,7 @@ function ensureModal(): HTMLElement {
   window.addEventListener('popstate', () => {
     const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
     if (pathMatch) {
-      openProfileModal(decodeURIComponent(pathMatch[1]), latestViewerProfile, false);
+      openProfileModal(decodeURIComponent(pathMatch), latestViewerProfile, false);
     } else {
       closeProfileModal(false);
     }
@@ -62,7 +63,7 @@ export function checkUrlForProfile(viewerProfile: Profile | null) {
   const queryUser = params.get('u');
   const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
 
-  const targetUser = queryUser || (pathMatch ? decodeURIComponent(pathMatch[1]) : null);
+  const targetUser = queryUser || (pathMatch ? decodeURIComponent(pathMatch) : null);
   if (targetUser) {
     const cleanUrl = `/users/${encodeURIComponent(targetUser)}`;
     window.history.replaceState({ profile: targetUser }, '', cleanUrl);
@@ -93,7 +94,16 @@ export async function openProfileModal(
     supabase.from('messages').select('*', { count: 'exact', head: true }).ilike('username', targetUsername),
   ]);
 
-  const target = profileRes.data as (Profile & { avatar_frame?: string; avatar_color?: string }) | null;
+  const target = profileRes.data as
+    | (Profile & {
+        avatar_frame?: string;
+        avatar_color?: string;
+        avatar_icon?: string | null;
+        cg_coins?: number;
+        reply_count?: number;
+        has_legirank?: boolean;
+      })
+    | null;
   const msgCount = countRes.count ?? 0;
 
   if (!target) {
@@ -102,12 +112,13 @@ export async function openProfileModal(
   }
 
   const isTargetOwner = target.username.toLowerCase() === OWNER_USERNAME;
+  const targetHasLegi = isLegiUser(target);
   const isViewerOwner = viewerProfile?.username.toLowerCase() === OWNER_USERNAME;
   const isSelf = viewerProfile?.id === target.id;
   const joinedDate = (target as any).created_at
     ? new Date((target as any).created_at).toLocaleDateString()
     : 'Member';
-  const rank = getUserRankBadge(msgCount, isTargetOwner);
+  const rank = getUserRankBadge(msgCount, isTargetOwner, targetHasLegi);
 
   body.innerHTML = '';
 
@@ -117,6 +128,7 @@ export async function openProfileModal(
   const bigAva = createLetterAvatar(target.username, 'lg');
   if (target.avatar_color) bigAva.style.background = target.avatar_color;
   if (target.avatar_frame) applyAvatarFrameClass(bigAva, target.avatar_frame);
+  if (target.avatar_icon) bigAva.textContent = target.avatar_icon;
 
   const infoCol = document.createElement('div');
 
@@ -142,9 +154,20 @@ export async function openProfileModal(
   infoCol.append(nameHeading, statusLine, rankPill);
   topRow.append(bigAva, infoCol);
 
+  const coinsDisplay = isTargetOwner ? '∞ CG' : `${target.cg_coins || 0} CG`;
+  const replyMod = (target.reply_count || 0) % 60;
+
   const statsGrid = document.createElement('div');
   statsGrid.className = 'modal-stats';
   statsGrid.innerHTML = `
+    <div class="stat-box">
+      <span class="stat-label">CG COINS</span>
+      <span class="stat-val">🪙 ${coinsDisplay}</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">REPLY BONUS (60 = +10 CG)</span>
+      <span class="stat-val">↩ ${replyMod}/60</span>
+    </div>
     <div class="stat-box">
       <span class="stat-label">MESSAGES SENT</span>
       <span class="stat-val">${msgCount}</span>
@@ -222,73 +245,101 @@ export async function openProfileModal(
   const shareBtn = document.createElement('button');
   shareBtn.type = 'button';
   shareBtn.className = 'retro-btn small';
-  shareBtn.textContent = '🔗 COPY PROFILE LINK';
+  shareBtn.textContent = '🔗 COPY LINK';
   shareBtn.onclick = async () => {
     const shareUrl = `${window.location.origin}/users/${encodeURIComponent(target.username)}`;
     await navigator.clipboard.writeText(shareUrl);
     shareBtn.textContent = '✅ COPIED!';
     setTimeout(() => {
-      shareBtn.textContent = '🔗 COPY PROFILE LINK';
+      shareBtn.textContent = '🔗 COPY LINK';
     }, 2000);
   };
   actionRow.appendChild(shareBtn);
 
   if (isSelf) {
+    // Buy LegiRank button if user doesn't own it yet
+    if (!targetHasLegi) {
+      const buyBtn = document.createElement('button');
+      buyBtn.type = 'button';
+      buyBtn.className = 'retro-btn small legi-buy-btn';
+      buyBtn.textContent = `💎 BUY LEGIRANK (${LEGIRANK_COST} CG)`;
+      buyBtn.onclick = async () => {
+        buyBtn.disabled = true;
+        const res = await buyLegiRank(target.id);
+        alert(res.msg);
+        openProfileModal(target.username, viewerProfile, false);
+      };
+      actionRow.appendChild(buyBtn);
+    } else {
+      // LegiRank Super Feature: Custom Emoji Icon PFP
+      const iconBtn = document.createElement('button');
+      iconBtn.type = 'button';
+      iconBtn.className = 'retro-btn small';
+      iconBtn.textContent = `😎 ICON PFP: ${target.avatar_icon || 'Letter'}`;
+      iconBtn.onclick = async () => {
+        const nextIcon = await cycleLegiAvatarIcon(target.id, target.username, target.avatar_icon);
+        target.avatar_icon = nextIcon;
+        iconBtn.textContent = `😎 ICON PFP: ${nextIcon || 'Letter'}`;
+        bigAva.textContent = nextIcon || target.username.charAt(0).toUpperCase();
+      };
+      actionRow.appendChild(iconBtn);
+    }
+
     if (!isTargetOwner) {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'retro-btn small';
-      editBtn.textContent = '✏️ EDIT USERNAME';
-      editBtn.onclick = () => {
-        editWrap.classList.toggle('hidden');
-        editInput.focus();
-      };
-      actionRow.appendChild(editBtn);
-    }
 
-    const rerollBtn = document.createElement('button');
-    rerollBtn.type = 'button';
-    rerollBtn.className = 'retro-btn small';
-    rerollBtn.textContent = '🎲 RANDOMIZE AVATAR COLOR';
-    rerollBtn.onclick = async () => {
-      const nextGrad = await randomizeAvatarGradient(target.id, target.username);
-      bigAva.style.background = nextGrad;
-    };
-    actionRow.appendChild(rerollBtn);
-
-    const frameBtn = document.createElement('button');
-    frameBtn.type = 'button';
-    frameBtn.className = 'retro-btn small';
-    const currentFrameId = target.avatar_frame || getAvatarFrame(target.username);
-    const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === currentFrameId);
-    frameBtn.textContent = `🖼️ FRAME: ${currentFrameObj?.label || 'Default'}`;
-        frameBtn.onclick = async () => {
-      const nextId = await cycleAvatarFrame(target.id, target.username, isTargetOwner);
-      const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
-      frameBtn.textContent = `🖼️ FRAME: ${nextObj?.label || 'Default'}`;
-      applyAvatarFrameClass(bigAva, nextId);
-    };
-
-    actionRow.appendChild(frameBtn);
-  }
-
-  if (isViewerOwner && !isTargetOwner) {
-    const kickBtn = document.createElement('button');
-    kickBtn.className = 'retro-btn small';
-    kickBtn.textContent = 'KICK USER';
-    kickBtn.onclick = async () => {
-      await supabase
-        .from('profiles')
-        .update({ kick_count: (target.kick_count || 0) + 1 })
-        .eq('id', target.id);
-      alert(`Kicked ${target.username}!`);
-      closeProfileModal(true);
-    };
-
-    const banBtn = document.createElement('button');
-    banBtn.className = 'retro-btn small danger';
-    banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
-
+editBtn.className = 'retro-btn small';
+editBtn.textContent = '✏️ EDIT NAME';
+editBtn.onclick = () => {
+editWrap.classList.toggle('hidden');
+editInput.focus();
+};
+actionRow.appendChild(editBtn);
+}
+const rerollBtn = document.createElement('button');
+rerollBtn.type = 'button';
+rerollBtn.className = 'retro-btn small';
+rerollBtn.textContent = '🎲 COLOR';
+rerollBtn.onclick = async () => {
+const nextGrad = await randomizeAvatarGradient(target.id, target.username);
+bigAva.style.background = nextGrad;
+};
+actionRow.appendChild(rerollBtn);
+const frameBtn = document.createElement('button');
+frameBtn.type = 'button';
+frameBtn.className = 'retro-btn small';
+const currentFrameId = target.avatar_frame || getAvatarFrame(target.username);
+const currentFrameObj = AVATAR_FRAMES.find((f) => f.id === currentFrameId);
+frameBtn.textContent = 🖼️ FRAME: ${currentFrameObj?.label || 'Default'};
+frameBtn.onclick = async () => {
+const nextId = await cycleAvatarFrame(
+target.id,
+target.username,
+isTargetOwner,
+targetHasLegi
+);
+const nextObj = AVATAR_FRAMES.find((f) => f.id === nextId);
+frameBtn.textContent = 🖼️ FRAME: ${nextObj?.label || 'Default'};
+applyAvatarFrameClass(bigAva, nextId);
+};
+actionRow.appendChild(frameBtn);
+}
+if (isViewerOwner && !isTargetOwner) {
+const kickBtn = document.createElement('button');
+kickBtn.className = 'retro-btn small';
+kickBtn.textContent = 'KICK USER';
+kickBtn.onclick = async () => {
+await supabase
+.from('profiles')
+.update({ kick_count: (target.kick_count || 0) + 1 })
+.eq('id', target.id);
+alert(Kicked ${target.username}!);
+closeProfileModal(true);
+};
+const banBtn = document.createElement('button');
+banBtn.className = 'retro-btn small danger';
+banBtn.textContent = target.is_banned ? 'UNBAN USER' : 'BAN USER';
 banBtn.onclick = async () => {
 await supabase
 .from('profiles')
