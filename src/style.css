@@ -1089,3 +1089,35 @@ body {
   border: 3px solid #fbbf24;
   animation: ownerAuraSpin 2.5s linear infinite;
 }
+.dev-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.dev-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dev-grid input {
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.dev-code-box {
+  background: #0f172a;
+  color: #38bdf8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  padding: 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  max-height: 140px;
+  white-space: pre;
+}
