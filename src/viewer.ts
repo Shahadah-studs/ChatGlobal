@@ -10,6 +10,13 @@ import { buildProfileEditAndActions, ViewerTargetProfile } from './viewerActions
 let modalOverlay: HTMLElement | null = null;
 let latestViewerProfile: Profile | null = null;
 
+function extractUsernameFromPath(): string | null {
+  const path = window.location.pathname;
+  if (!path.startsWith('/users/')) return null;
+  const raw = path.slice('/users/'.length).replace(/\/$/, '');
+  return raw ? decodeURIComponent(raw) : null;
+}
+
 function ensureModal(): HTMLElement {
   if (modalOverlay) return modalOverlay;
 
@@ -36,9 +43,9 @@ function ensureModal(): HTMLElement {
     ?.addEventListener('click', () => closeProfileModal(true));
 
   window.addEventListener('popstate', () => {
-    const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
-    if (pathMatch && pathMatch) {
-      openProfileModal(decodeURIComponent(pathMatch), latestViewerProfile, false);
+    const userFromPath = extractUsernameFromPath();
+    if (userFromPath) {
+      openProfileModal(userFromPath, latestViewerProfile, false);
     } else {
       closeProfileModal(false);
     }
@@ -58,9 +65,8 @@ export function checkUrlForProfile(viewerProfile: Profile | null) {
   latestViewerProfile = viewerProfile;
   const params = new URLSearchParams(window.location.search);
   const queryUser = params.get('u');
-  const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
+  const targetUser = queryUser || extractUsernameFromPath();
 
-  const targetUser = queryUser || (pathMatch && pathMatch ? decodeURIComponent(pathMatch) : null);
   if (targetUser) {
     const cleanUrl = `/users/${encodeURIComponent(targetUser)}`;
     window.history.replaceState({ profile: targetUser }, '', cleanUrl);
