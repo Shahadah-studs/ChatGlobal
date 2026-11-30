@@ -17,6 +17,7 @@ import {
   autoTrimOldMessages,
 } from './chat2';
 import { preloadAllAvatarStyles, syncProfileAppearance } from './avatar';
+import { awardMessageCoins } from './economy';
 
 const BASE_TITLE = document.title;
 const INITIAL_FETCH_LIMIT = 5;
@@ -209,6 +210,7 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
     if (!isOwner) startSendCooldown();
 
     const content = formatOutgoingMessage(compressed);
+    const wasReply = content.startsWith('↩ ');
 
     messageInput.value = '';
     emojiDrawer?.classList.add('hidden');
@@ -224,6 +226,7 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
     if (error) {
       alert(`Failed to send: ${error.message}`);
     } else {
+      awardMessageCoins(activeProfile.id, wasReply);
       autoTrimOldMessages(activeProfile);
     }
   });
@@ -290,8 +293,17 @@ export function initChatHandlers(onProfileUpdate: (userId: string) => Promise<vo
   supabase
     .channel('public:profiles')
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, (payload) => {
-      const updated = payload.new as Profile & { avatar_frame?: string; avatar_color?: string };
-      syncProfileAppearance(updated.username, updated.avatar_frame, updated.avatar_color);
+      const updated = payload.new as Profile & {
+        avatar_frame?: string;
+        avatar_color?: string;
+        avatar_icon?: string | null;
+      };
+      syncProfileAppearance(
+        updated.username,
+        updated.avatar_frame,
+        updated.avatar_color,
+        updated.avatar_icon
+      );
       if (activeProfile && updated.id === activeProfile.id) {
         onProfileUpdate(activeProfile.id);
       }
