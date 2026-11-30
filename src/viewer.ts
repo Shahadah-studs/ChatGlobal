@@ -37,7 +37,7 @@ function ensureModal(): HTMLElement {
 
   window.addEventListener('popstate', () => {
     const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
-    if (pathMatch) {
+    if (pathMatch && pathMatch) {
       openProfileModal(decodeURIComponent(pathMatch), latestViewerProfile, false);
     } else {
       closeProfileModal(false);
@@ -60,7 +60,7 @@ export function checkUrlForProfile(viewerProfile: Profile | null) {
   const queryUser = params.get('u');
   const pathMatch = window.location.pathname.match(/^\/users\/([^/]+)\/?$/);
 
-  const targetUser = queryUser || (pathMatch ? decodeURIComponent(pathMatch) : null);
+  const targetUser = queryUser || (pathMatch && pathMatch ? decodeURIComponent(pathMatch) : null);
   if (targetUser) {
     const cleanUrl = `/users/${encodeURIComponent(targetUser)}`;
     window.history.replaceState({ profile: targetUser }, '', cleanUrl);
