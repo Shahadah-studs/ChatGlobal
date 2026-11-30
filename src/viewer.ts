@@ -257,7 +257,6 @@ export async function openProfileModal(
   actionRow.appendChild(shareBtn);
 
   if (isSelf) {
-    // Buy LegiRank button if user doesn't own it yet
     if (!targetHasLegi) {
       const buyBtn = document.createElement('button');
       buyBtn.type = 'button';
@@ -271,7 +270,6 @@ export async function openProfileModal(
       };
       actionRow.appendChild(buyBtn);
     } else {
-      // LegiRank Super Feature: Custom Emoji Icon PFP
       const iconBtn = document.createElement('button');
       iconBtn.type = 'button';
       iconBtn.className = 'retro-btn small';
@@ -288,9 +286,9 @@ export async function openProfileModal(
     if (!isTargetOwner) {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
+      editBtn.className = 'retro-btn small';
+      editBtn.textContent = '✏️ EDIT NAME';
 
-editBtn.className = 'retro-btn small';
-editBtn.textContent = '✏️ EDIT NAME';
 editBtn.onclick = () => {
 editWrap.classList.toggle('hidden');
 editInput.focus();
